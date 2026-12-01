@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-01T16:48:55.897Z",
+  "updatedAt": "2026-12-01T16:49:22.769Z",
   "settings": {
     "theme": "light"
   },
@@ -319,6 +319,17 @@
         "id": "exp_1796103145490",
         "createdAt": "2026-12-01T05:32:25.491Z",
         "updatedAt": "2026-12-01T05:32:25.491Z"
+      },
+      {
+        "categoryId": "rent",
+        "amount": 5000,
+        "date": "2026-12-01",
+        "note": "versement momoh loyer 2027",
+        "isTransfer": false,
+        "linkedInvestmentId": null,
+        "id": "exp_1796143762444",
+        "createdAt": "2026-12-01T16:49:22.444Z",
+        "updatedAt": "2026-12-01T16:49:22.444Z"
       }
     ],
     "investments": [
