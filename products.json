@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-04T07:27:28.237Z",
+  "updatedAt": "2026-12-04T07:28:19.611Z",
   "settings": {
     "theme": "light"
   },
@@ -4503,14 +4503,14 @@
       {
         "id": "person_salim",
         "name": "Salim",
-        "balance": 81000,
+        "balance": 111300,
         "note": "",
         "createdAt": "2026-11-21T11:47:55.333Z",
         "updatedAt": "2026-11-21T11:47:55.333Z"
       },
       {
         "name": "Moh",
-        "balance": 30310,
+        "balance": 10,
         "note": "",
         "id": "person_1795373557071",
         "createdAt": "2026-11-22T18:52:37.071Z",
@@ -4525,7 +4525,18 @@
         "updatedAt": "2026-11-25T17:45:00.379Z"
       }
     ],
-    "transfers": [],
+    "transfers": [
+      {
+        "from": "person_1795373557071",
+        "to": "person_salim",
+        "amount": 30300,
+        "date": "2026-12-04",
+        "note": "",
+        "id": "transfer_1796369299480",
+        "createdAt": "2026-12-04T07:28:19.481Z",
+        "updatedAt": "2026-12-04T07:28:19.481Z"
+      }
+    ],
     "settings": {
       "currency": "DZD"
     }
