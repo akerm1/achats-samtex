@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-04T07:29:11.782Z",
+  "updatedAt": "2026-12-04T07:29:37.516Z",
   "settings": {
     "theme": "light"
   },
@@ -4509,14 +4509,6 @@
         "updatedAt": "2026-11-21T11:47:55.333Z"
       },
       {
-        "name": "Moh",
-        "balance": 10,
-        "note": "",
-        "id": "person_1795373557071",
-        "createdAt": "2026-11-22T18:52:37.071Z",
-        "updatedAt": "2026-11-22T18:52:37.071Z"
-      },
-      {
         "name": "Hakima",
         "balance": 45000,
         "note": "",
@@ -4525,18 +4517,7 @@
         "updatedAt": "2026-11-25T17:45:00.379Z"
       }
     ],
-    "transfers": [
-      {
-        "from": "person_1795373557071",
-        "to": "person_salim",
-        "amount": 30300,
-        "date": "2026-12-04",
-        "note": "",
-        "id": "transfer_1796369299480",
-        "createdAt": "2026-12-04T07:28:19.481Z",
-        "updatedAt": "2026-12-04T07:28:19.481Z"
-      }
-    ],
+    "transfers": [],
     "settings": {
       "currency": "DZD"
     }
@@ -4553,6 +4534,8 @@
     "cash.persons|person_hakima": 1795628695360,
     "cash.transfers|transfer_1795623151266": 1795628695360,
     "exp.expenses|exp_1795622653620": 1795633073332,
-    "bills|bill-mx8nt33f-6zwti5": 1796369155906
+    "bills|bill-mx8nt33f-6zwti5": 1796369155906,
+    "cash.persons|person_1795373557071": 1796369371324,
+    "cash.transfers|transfer_1796369299480": 1796369371326
   }
 }
