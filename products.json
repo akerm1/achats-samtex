@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-05T13:12:58.107Z",
+  "updatedAt": "2026-12-05T13:13:06.753Z",
   "settings": {
     "theme": "light"
   },
@@ -387,7 +387,7 @@
       {
         "name": "Salim",
         "amount": 467000,
-        "remaining": 467000,
+        "remaining": 0,
         "note": "",
         "id": "inv_1796476276135",
         "createdAt": "2026-12-05T13:11:16.135Z",
