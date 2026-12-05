@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-04T07:31:23.076Z",
+  "updatedAt": "2026-12-05T08:21:47.628Z",
   "settings": {
     "theme": "light"
   },
@@ -341,6 +341,28 @@
         "id": "exp_1796143762444",
         "createdAt": "2026-12-01T16:49:22.444Z",
         "updatedAt": "2026-12-01T16:49:22.444Z"
+      },
+      {
+        "categoryId": "tools",
+        "amount": 1750,
+        "date": "2026-12-04",
+        "note": "2 Lampes",
+        "isTransfer": false,
+        "linkedInvestmentId": null,
+        "id": "exp_1796403055281",
+        "createdAt": "2026-12-04T16:50:55.281Z",
+        "updatedAt": "2026-12-04T16:50:55.281Z"
+      },
+      {
+        "categoryId": "car",
+        "amount": 2500,
+        "date": "2026-12-04",
+        "note": "Appareil bougie",
+        "isTransfer": false,
+        "linkedInvestmentId": null,
+        "id": "exp_1796403174266",
+        "createdAt": "2026-12-04T16:52:54.266Z",
+        "updatedAt": "2026-12-04T16:52:54.266Z"
       }
     ],
     "investments": [
