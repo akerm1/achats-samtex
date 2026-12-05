@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-05T13:11:29.522Z",
+  "updatedAt": "2026-12-05T13:12:00.415Z",
   "settings": {
     "theme": "light"
   },
@@ -392,6 +392,15 @@
         "id": "inv_1796476276135",
         "createdAt": "2026-12-05T13:11:16.135Z",
         "updatedAt": "2026-12-05T13:11:16.135Z"
+      },
+      {
+        "name": "Morad",
+        "amount": 213000,
+        "remaining": 213000,
+        "note": "",
+        "id": "inv_1796476320261",
+        "createdAt": "2026-12-05T13:12:00.261Z",
+        "updatedAt": "2026-12-05T13:12:00.261Z"
       }
     ],
     "revenues": [
