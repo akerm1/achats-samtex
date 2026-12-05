@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-05T13:11:16.270Z",
+  "updatedAt": "2026-12-05T13:11:29.522Z",
   "settings": {
     "theme": "light"
   },
@@ -369,7 +369,7 @@
       {
         "name": "Mouh",
         "amount": 1650000,
-        "remaining": 400000,
+        "remaining": 450000,
         "note": "",
         "id": "inv_1795367062526",
         "createdAt": "2026-11-22T17:04:22.526Z",
