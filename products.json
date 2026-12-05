@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-05T13:10:28.938Z",
+  "updatedAt": "2026-12-05T13:11:16.270Z",
   "settings": {
     "theme": "light"
   },
@@ -383,6 +383,15 @@
         "id": "inv_1795367090338",
         "createdAt": "2026-11-22T17:04:50.338Z",
         "updatedAt": "2026-11-22T17:04:50.339Z"
+      },
+      {
+        "name": "Salim",
+        "amount": 467000,
+        "remaining": 467000,
+        "note": "",
+        "id": "inv_1796476276135",
+        "createdAt": "2026-12-05T13:11:16.135Z",
+        "updatedAt": "2026-12-05T13:11:16.135Z"
       }
     ],
     "revenues": [
