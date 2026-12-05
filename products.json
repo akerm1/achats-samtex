@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-05T08:21:47.628Z",
+  "updatedAt": "2026-12-05T09:08:10.649Z",
   "settings": {
     "theme": "light"
   },
@@ -355,7 +355,7 @@
       },
       {
         "categoryId": "car",
-        "amount": 2500,
+        "amount": 500,
         "date": "2026-12-04",
         "note": "Appareil bougie",
         "isTransfer": false,
