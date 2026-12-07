@@ -131,9 +131,27 @@ async function repoReachable(config) {
 /** Extrait le document complet et le SHA d'une réponse `contents` valide. */
 async function readContents(response) {
   const data = await response.json()
+  /* GitHub ne renvoie `content` que sous 1 Mo : au-delà, `content` est vide
+     et le document est pourtant valide. On le lit alors en brut. */
+  let text = ''
+  if (data?.content) {
+    try {
+      text = decodeBase64(data.content)
+    } catch {
+      return null
+    }
+  } else if (data?.download_url) {
+    try {
+      const raw = await fetch(data.download_url, { cache: 'no-store' })
+      if (!raw.ok) return null
+      text = await raw.text()
+    } catch {
+      return null
+    }
+  }
   let parsed = null
   try {
-    parsed = JSON.parse(decodeBase64(data.content))
+    parsed = JSON.parse(text)
   } catch {
     return null
   }
