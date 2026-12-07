@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-07T12:26:25.248Z",
+  "updatedAt": "2026-12-07T12:26:49.481Z",
   "settings": {
     "theme": "light"
   },
@@ -429,6 +429,17 @@
         "id": "exp_1796403174266",
         "createdAt": "2026-12-04T16:52:54.266Z",
         "updatedAt": "2026-12-04T16:52:54.266Z"
+      },
+      {
+        "categoryId": "cat_1795099594778",
+        "amount": 1350,
+        "date": "2026-12-07",
+        "note": "",
+        "isTransfer": false,
+        "linkedInvestmentId": null,
+        "id": "exp_1796646409195",
+        "createdAt": "2026-12-07T12:26:49.195Z",
+        "updatedAt": "2026-12-07T12:26:49.195Z"
       }
     ],
     "investments": [
