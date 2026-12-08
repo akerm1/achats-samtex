@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-08T17:51:14.712Z",
+  "updatedAt": "2026-12-08T17:51:25.498Z",
   "settings": {
     "theme": "light"
   },
@@ -4674,14 +4674,14 @@
       {
         "id": "person_salim",
         "name": "Salim",
-        "balance": 11500,
+        "balance": 3500,
         "note": "",
         "createdAt": "2026-11-21T11:47:55.333Z",
         "updatedAt": "2026-11-21T11:47:55.333Z"
       },
       {
         "name": "Hakima",
-        "balance": 5000,
+        "balance": 0,
         "note": "",
         "id": "person_1795628700378",
         "createdAt": "2026-11-25T17:45:00.379Z",
