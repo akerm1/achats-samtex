@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-08T02:39:58.882Z",
+  "updatedAt": "2026-12-08T06:58:34.993Z",
   "settings": {
     "theme": "light"
   },
@@ -432,14 +432,36 @@
       },
       {
         "categoryId": "cat_1795099594778",
+        "amount": 3500,
+        "date": "2026-12-07",
+        "note": "",
+        "isTransfer": false,
+        "linkedInvestmentId": null,
+        "id": "exp_1796646449711",
+        "createdAt": "2026-12-07T12:27:29.711Z",
+        "updatedAt": "2026-12-07T12:27:29.711Z"
+      },
+      {
+        "categoryId": "gas",
         "amount": 1350,
         "date": "2026-12-07",
         "note": "",
         "isTransfer": false,
         "linkedInvestmentId": null,
-        "id": "exp_1796646409195",
-        "createdAt": "2026-12-07T12:26:49.195Z",
-        "updatedAt": "2026-12-07T12:26:49.195Z"
+        "id": "exp_1796646472096",
+        "createdAt": "2026-12-07T12:27:52.096Z",
+        "updatedAt": "2026-12-07T12:27:52.096Z"
+      },
+      {
+        "categoryId": "tools",
+        "amount": 600,
+        "date": "2026-12-07",
+        "note": "grafeuse",
+        "isTransfer": false,
+        "linkedInvestmentId": null,
+        "id": "exp_1796646493798",
+        "createdAt": "2026-12-07T12:28:13.798Z",
+        "updatedAt": "2026-12-07T12:28:13.798Z"
       }
     ],
     "investments": [
@@ -4616,6 +4638,22 @@
         "id": "rev_1796488769684",
         "createdAt": "2026-12-05T16:39:29.684Z",
         "updatedAt": "2026-12-05T16:39:29.684Z"
+      },
+      {
+        "date": "2026-12-06",
+        "amount": 15000,
+        "note": "",
+        "id": "rev_1796646554874",
+        "createdAt": "2026-12-07T12:29:14.874Z",
+        "updatedAt": "2026-12-07T12:29:14.874Z"
+      },
+      {
+        "date": "2026-12-07",
+        "amount": 15000,
+        "note": "",
+        "id": "rev_1796661935674",
+        "createdAt": "2026-12-07T16:45:35.674Z",
+        "updatedAt": "2026-12-07T16:45:35.674Z"
       }
     ],
     "settings": {
@@ -4662,6 +4700,7 @@
     "bills|bill-mx8nt33f-6zwti5": 1796369155906,
     "cash.persons|person_1795373557071": 1796369371324,
     "cash.transfers|transfer_1796369299480": 1796369371326,
+    "exp.expenses|exp_1796646409195": 1796646424288,
     "bills|bill-mxdiq73f-69x50t": 1796675027824,
     "bills|bill-mxe3cfbk-jzpax4": 1796697597234
   }
