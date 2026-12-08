@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-08T06:58:39.528Z",
+  "updatedAt": "2026-12-08T06:59:13.572Z",
   "settings": {
     "theme": "light"
   },
@@ -4673,7 +4673,7 @@
       },
       {
         "name": "Hakima",
-        "balance": 55000,
+        "balance": 0,
         "note": "",
         "id": "person_1795628700378",
         "createdAt": "2026-11-25T17:45:00.379Z",
