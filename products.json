@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.1",
-  "updatedAt": "2026-12-08T17:50:08.142Z",
+  "updatedAt": "2026-12-08T17:50:22.295Z",
   "settings": {
     "theme": "light"
   },
@@ -4654,14 +4654,6 @@
         "id": "rev_1796661935674",
         "createdAt": "2026-12-07T16:45:35.674Z",
         "updatedAt": "2026-12-07T16:45:35.674Z"
-      },
-      {
-        "date": "2026-12-08",
-        "amount": 13000,
-        "note": "",
-        "id": "rev_1796752142441",
-        "createdAt": "2026-12-08T17:49:02.442Z",
-        "updatedAt": "2026-12-08T17:49:02.442Z"
       }
     ],
     "settings": {
@@ -4674,14 +4666,14 @@
       {
         "id": "person_salim",
         "name": "Salim",
-        "balance": 11500,
+        "balance": 3500,
         "note": "",
         "createdAt": "2026-11-21T11:47:55.333Z",
         "updatedAt": "2026-11-21T11:47:55.333Z"
       },
       {
         "name": "Hakima",
-        "balance": 5000,
+        "balance": 0,
         "note": "",
         "id": "person_1795628700378",
         "createdAt": "2026-11-25T17:45:00.379Z",
