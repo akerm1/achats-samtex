@@ -4,7 +4,7 @@
 
 import { storage } from '../core/storage.js'
 import { toast } from '../core/feedback.js'
-import { round2, toNumber } from '../core/utils.js'
+import { round2 } from '../core/utils.js'
 import {
   emptyCashFlow,
   mergeCashFlow,
@@ -177,26 +177,19 @@ export function updateTransfer(id, changes = {}) {
   const current = findTransfer(id)
   if (!current) return null
   
-  // Pour les changements de montant, il faut recalculer les soldes
-  const oldAmount = current.amount || 0
-  const newAmount = toNumber(changes.amount) || oldAmount
-  const amountDiff = newAmount - oldAmount
-  
   const next = normalizeTransfer({ ...current, ...changes, id: current.id })
-  
-  // Mettre à jour les soldes si le montant change
-  if (amountDiff !== 0) {
-    if (current.from) {
-      const fromPerson = findPerson(current.from)
-      if (fromPerson) {
-        fromPerson.balance = round2((fromPerson.balance || 0) + amountDiff)
-      }
-    }
-    if (current.to) {
-      const toPerson = findPerson(current.to)
-      if (toPerson) {
-        toPerson.balance = round2((toPerson.balance || 0) - amountDiff)
-      }
+  /* Annuler l'ancien transfert puis appliquer le nouveau : couvre à la fois
+     un changement de montant et un changement d'expéditeur/destinataire. */
+  const contribution = (transfer, personId) =>
+    (transfer.to === personId ? transfer.amount : 0) -
+    (transfer.from === personId ? transfer.amount : 0)
+  const touched = new Set([current.from, current.to, next.from, next.to].filter(Boolean))
+  for (const personId of touched) {
+    const person = findPerson(personId)
+    if (person) {
+      person.balance = round2(
+        (person.balance || 0) - contribution(current, personId) + contribution(next, personId),
+      )
     }
   }
   

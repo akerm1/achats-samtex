@@ -76,40 +76,16 @@ export function calculateAvailableCash(revenues, bills, expenses, investments) {
 }
 
 /**
- * Calcule le solde de chaque personne après les transferts
- * Balance = argent reçu - argent envoyé
+ * Soldes à afficher. `person.balance` est déjà tenu à jour par le store
+ * (add/update/deleteTransfer) : réappliquer les transferts ici afficherait
+ * deux fois le montant — un solde vidé par un transfert paraissait négatif.
+ * Les transferts ne servent donc que d'historique.
  */
-export function calculatePersonBalances(persons, transfers) {
-  const balanceMap = new Map()
-  
-  // Initialiser les soldes à zéro
-  for (const person of persons) {
-    balanceMap.set(person.id, person.balance || 0)
-  }
-  
-  // Appliquer les transferts
-  for (const transfer of transfers || []) {
-    const from = transfer.from
-    const to = transfer.to
-    const amount = transfer.amount || 0
-    
-    if (balanceMap.has(from)) {
-      balanceMap.set(from, (balanceMap.get(from) || 0) - amount)
-    }
-    if (balanceMap.has(to)) {
-      balanceMap.set(to, (balanceMap.get(to) || 0) + amount)
-    }
-  }
-  
-  // Retourner les soldes calculés
-  const result = []
-  for (const person of persons) {
-    result.push({
-      ...person,
-      currentBalance: balanceMap.get(person.id) || 0,
-    })
-  }
-  return result
+export function calculatePersonBalances(persons, _transfers) {
+  return (persons || []).map((person) => ({
+    ...person,
+    currentBalance: person.balance || 0,
+  }))
 }
 
 /**
