@@ -110,6 +110,9 @@ function failureMessage(response) {
   if (status === 403) {
     return 'Jeton refusé par GitHub — activez « Contents: Read and write » sur ce dépôt.'
   }
+  if (status >= 500) {
+    return 'GitHub est momentanément indisponible — nouvel essai automatique.'
+  }
   return `GitHub ${status} ${response.statusText || ''}`.trim()
 }
 
@@ -249,7 +252,10 @@ export async function fetchRemoteList(config) {
       list: null,
       sha: null,
       status: 'error',
-      message: `GitHub ${response.status} ${response.statusText || ''}`.trim(),
+      /* 5xx = incident GitHub, pas une erreur de configuration : l'appareil
+         réessaie tout seul avant d'afficher une alerte. */
+      transient: response.status >= 500,
+      message: failureMessage(response),
     }
   }
 
@@ -388,7 +394,7 @@ export async function putRemoteList(config, list, sha, settings, bills, expenses
         }
       }
     }
-    return { ok: false, sha, status: 'error', message: failureMessage(retry) }
+    return { ok: false, sha, status: 'error', transient: retry.status >= 500, message: failureMessage(retry) }
   }
 
   /* Conflit d'écriture : on relit la version fraîche, on fusionne chaque
@@ -441,6 +447,7 @@ export async function putRemoteList(config, list, sha, settings, bills, expenses
     ok: false,
     sha,
     status: 'error',
+    transient: response.status >= 500,
     message: failureMessage(response),
   }
 }

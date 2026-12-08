@@ -331,7 +331,7 @@ export function renderBanners() {
   const region = $('#banners')
   if (!region) return
   const { installHidden } = getPrefs()
-  const { isConfigured, status, message, messageKind, unpublished } = getState()
+  const { isConfigured, status, message, messageKind, unpublished, transient } = getState()
   const html = []
 
   /* Des modifications existent sur cet appareil mais la source connectée ne
@@ -362,7 +362,7 @@ export function renderBanners() {
           <span>${esc(message)}</span>
         </div>
         ${
-          offline
+          offline || transient
             ? '<button type="button" class="btn btn--ghost btn--sm" data-action="sync-now">Réessayer</button>'
             : '<a class="btn btn--ghost btn--sm" href="#/reglages">Corriger</a>'
         }

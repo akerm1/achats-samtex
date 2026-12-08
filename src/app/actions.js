@@ -11,7 +11,7 @@ import { toast } from '../core/feedback.js'
 import { installUpdate } from '../core/update.js'
 import {
   getBills,
-  refresh,
+  wakeUp,
   toggleBillPaid,
 } from '../data/store.js'
 import { exportJSON } from '../data/backup.js'
@@ -202,7 +202,9 @@ export const ACTIONS = {
   /* Partage et sauvegarde */
   'go-settings': () => navigate('reglages'),
   'sync-now': async () => {
-    const result = await refresh()
+    /* Un essai manuel repart avec un compteur neuf : le plafond de reprises
+       automatiques ne doit pas empêcher l'utilisateur de réessayer. */
+    const result = await wakeUp()
     if (!result.ok) return
     toast(
       result.status === 'local' ? 'Liste enregistrée localement.' : 'Liste actualisée depuis GitHub.',

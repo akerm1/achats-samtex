@@ -89,6 +89,7 @@ let state = {
   status: config ? 'connecting' : 'local',
   message: '',
   messageKind: '',
+  transient: false,
   lastSyncAt: null,
   pending: false,
   dirty: storage.get(DIRTY_KEY) === true,
@@ -106,9 +107,13 @@ let remoteExpensesCount = null
 let lastNotified = { message: '', at: 0 }
 const listeners = new Set()
 const NOTIFY_COOLDOWN_MS = 8000
-/* Reprise après coupure réseau : 5 s, puis doublement jusqu'à une minute. */
+/* Reprise après coupure réseau : 5 s, puis doublement jusqu'à une minute.
+   Au-delà de cinq essais on attend un geste (onglet réouvert, bouton) plutôt
+   que d'épuiser le quota de 60 requêtes/heure de GitHub en anonyme. */
 const RETRY_FIRST_MS = 5000
 const RETRY_MAX_MS = 60000
+const RETRY_MAX_ATTEMPTS = 5
+const PUSH_DEBOUNCE_MS = 1500
 /* Compteur des modifications locales. Il sert à ne pas déclarer « tout est
    publié » alors qu'une modification est arrivée PENDANT l'envoi : c'était
    la cause de « je supprime, ça revient » — le drapeau `dirty` était effacé
@@ -170,8 +175,20 @@ function applyFailure(result) {
     scheduleRetry()
     return
   }
+  /* Un 5xx est un incident GitHub, pas une erreur de réglage : on réessaie
+     en silence, et on n'alerte qu'une fois les essais épuisés. */
+  if (result.transient && retryAttempts < RETRY_MAX_ATTEMPTS) {
+    state.status = 'connecting'
+    state.message =
+      result.message || 'GitHub est momentanément indisponible — nouvel essai automatique.'
+    state.messageKind = 'ok'
+    state.transient = true
+    scheduleRetry()
+    return
+  }
   /* `offline` = réseau coupé ; `error` = dépôt inaccessible, écriture refusée… */
   state.status = result.status === 'offline' ? 'offline' : 'error'
+  state.transient = Boolean(result.transient)
   reportFailure(result)
   scheduleRetry()
 }
@@ -182,22 +199,29 @@ function applyFailure(result) {
    n'existe qu'après un échec et s'arrête au premier succès. */
 let retryTimer = null
 let retryDelay = RETRY_FIRST_MS
+let retryAttempts = 0
 
 function scheduleRetry() {
   if (retryTimer || typeof setTimeout !== 'function' || !config) return
-  /* Lecture seule : réessayer n'y changera rien (il manque un jeton). */
-  if (providerOf(config) === PROVIDER_GITHUB && !canWrite(config)) return
+  if (retryAttempts >= RETRY_MAX_ATTEMPTS) return
+  /* En lecture seule sans jeton, une modification locale ne partira pas :
+     seule la lecture mérite un nouvel essai. */
+  if (providerOf(config) === PROVIDER_GITHUB && !canWrite(config) && state.dirty) return
+  retryAttempts += 1
+  /* Jitter : deux appareils frappés par le même 500 ne retentent pas ensemble. */
+  const delay = Math.round(retryDelay * (0.85 + Math.random() * 0.3))
   retryTimer = setTimeout(async () => {
     retryTimer = null
     if (!config) return
     const result = state.dirty ? await push({ force: true }) : await refresh()
     if (result?.ok) {
       retryDelay = RETRY_FIRST_MS
+      retryAttempts = 0
       return
     }
     retryDelay = Math.min(retryDelay * 2, RETRY_MAX_MS)
     scheduleRetry()
-  }, retryDelay)
+  }, delay)
 }
 
 /** Reprise immédiate (retour du réseau, application revenue au premier plan). */
@@ -207,6 +231,8 @@ export function wakeUp() {
     retryTimer = null
   }
   retryDelay = RETRY_FIRST_MS
+  retryAttempts = 0
+  state.transient = false
   if (!config) return Promise.resolve({ ok: true, status: 'local' })
   return refresh()
 }
@@ -214,6 +240,8 @@ export function wakeUp() {
 /** Une synchronisation a réussi : plus rien à réessayer. */
 function syncSucceeded() {
   retryDelay = RETRY_FIRST_MS
+  retryAttempts = 0
+  state.transient = false
   if (retryTimer) {
     clearTimeout(retryTimer)
     retryTimer = null
@@ -877,7 +905,11 @@ export async function refresh() {
 export function push({ force = false } = {}) {
   /* Une publication déjà en file suffit : elle lira l'état à son départ. */
   if (queuedPush && !force) return queuedPush
-  const run = () => {
+  const run = async () => {
+    /* La modification est déjà enregistrée localement et marquée comme non
+       publiée : ce délai ne retarde que l'envoi, et regroupe deux saisies
+       rapides en une seule requête GitHub. */
+    if (!force) await new Promise((resolve) => setTimeout(resolve, PUSH_DEBOUNCE_MS))
     queuedPush = null
     return pushNow()
   }
