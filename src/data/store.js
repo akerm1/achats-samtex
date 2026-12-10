@@ -681,6 +681,9 @@ async function syncWithRemote() {
   if (typeof remote.docVersion === 'number' && remote.docVersion > 0) {
     remoteDocVersion = remote.docVersion
   }
+  /* Le SHA frais sert même quand des modifications locales attendent :
+     la publication refusionnera le distant avant d'écrire, avec ce SHA. */
+  sha = remote.sha
 
   if (remote.list === null) {
     /* Aucun document publié pour l'instant : on publie les données locales. */
@@ -691,7 +694,6 @@ async function syncWithRemote() {
   }
   if (state.dirty) return push()
 
-  sha = remote.sha
   let changed = false
   /* `bills: null` = un document publié avant l'existence des factures, donc
      une version du Worker pas encore redéployée. On garde alors les factures
@@ -798,7 +800,16 @@ export async function load() {
   /* Appareil neuf : on tente le dépôt public par défaut, en lecture seule.
      C'est ce qui fait qu'ouvrir le lien GitHub dans un navigateur affiche
      les mêmes données que l'application installée. */
-  if (!config && storage.get(OPTOUT_KEY) !== true) {
+  /* Un appareil qui a saisi sans partage configuré ne doit pas être relié
+     au dépôt public en lecture seule : la lecture remplacerait ses lignes
+     locales et elles disparaîtraient au prochain rafraîchissement. */
+  const localBills = storage.get(BILLS_KEY, null)
+  const hasLocalData =
+    state.dirty ||
+    (Array.isArray(localBills) && localBills.length > 0) ||
+    expensesStore.hasData() ||
+    cashflowStore.hasData()
+  if (!config && storage.get(OPTOUT_KEY) !== true && !hasLocalData) {
     if (await connectDefault()) {
       state.loaded = true
       emit()

@@ -4,7 +4,7 @@
 
 import { storage } from '../core/storage.js'
 import { toast } from '../core/feedback.js'
-import { round2 } from '../core/utils.js'
+import { round2, uid } from '../core/utils.js'
 import {
   DEFAULT_EXPENSE_CATEGORIES,
   emptyExpenses,
@@ -121,7 +121,7 @@ function findCategory(id) {
 }
 
 export function addCategory(input = {}) {
-  const cat = normalizeCategory({ ...input, id: input.id || `cat_${Date.now()}` })
+  const cat = normalizeCategory({ ...input, id: input.id || uid('cat') })
   state = { ...state, categories: [...state.categories, cat] }
   touch()
   return cat
@@ -166,7 +166,7 @@ function findExpense(id) {
 }
 
 export function addExpense(input = {}) {
-  const exp = normalizeExpense({ ...input, id: input.id || `exp_${Date.now()}` })
+  const exp = normalizeExpense({ ...input, id: input.id || uid('exp') })
   state = { ...state, expenses: [...state.expenses, exp] }
 
   /* Si c'est un transfert lié à un investissement, déduire du reste. */
@@ -264,7 +264,7 @@ function findInvestment(id) {
 }
 
 export function addInvestment(input = {}) {
-  const inv = normalizeInvestment({ ...input, id: input.id || `inv_${Date.now()}` })
+  const inv = normalizeInvestment({ ...input, id: input.id || uid('inv') })
   state = { ...state, investments: [...state.investments, inv] }
   touch()
   return inv
@@ -309,7 +309,7 @@ function findRevenue(id) {
 }
 
 export function addRevenue(input = {}) {
-  const rev = normalizeRevenue({ ...input, id: input.id || `rev_${Date.now()}` })
+  const rev = normalizeRevenue({ ...input, id: input.id || uid('rev') })
   state = { ...state, revenues: [...state.revenues, rev] }
   touch()
   return rev

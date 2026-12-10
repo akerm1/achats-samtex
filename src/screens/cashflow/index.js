@@ -344,54 +344,59 @@ export function openTransferForm(transfer = null) {
     .join('')
   
   const dialog = document.createElement('dialog')
-  dialog.className = 'dialog dialog--form'
+  dialog.className = 'dialog dialog--transfer'
   dialog.innerHTML = `
     <form method="dialog" id="transfer-form">
-      <div class="dialog-body u-stack">
-        <h2>${icon('send', 18)} ${esc(title)}</h2>
-        
-        <div class="field">
-          <label for="transfer-from">De</label>
-          <select id="transfer-from" required>
-            <option value="">Sélectionner l'expéditeur</option>
-            ${personOptions}
-          </select>
+      <div class="transfer-dialog-head">
+        <div class="transfer-dialog-icon">${icon('send', 20)}</div>
+        <div>
+          <h2>${esc(title)}</h2>
+          <p class="transfer-dialog-sub">Transfert d'argent entre collaborateurs</p>
         </div>
-        
-        <div class="field">
-          <label for="transfer-to">Vers</label>
-          <select id="transfer-to" required>
-            <option value="">Sélectionner le destinataire</option>
-            ${personOptions}
-          </select>
+        <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Fermer">${icon('x', 14)}</button>
+      </div>
+      <div class="dialog-body u-stack transfer-dialog-body">
+        <div class="transfer-route">
+          <div class="field transfer-field">
+            <label for="transfer-from">De</label>
+            <select id="transfer-from" required>
+              <option value="">Sélectionner l'expéditeur</option>
+              ${personOptions}
+            </select>
+          </div>
+          <div class="transfer-arrow">${icon('chevronRight', 18)}</div>
+          <div class="field transfer-field">
+            <label for="transfer-to">Vers</label>
+            <select id="transfer-to" required>
+              <option value="">Sélectionner le destinataire</option>
+            </select>
+          </div>
         </div>
-        
         <div class="field">
           <label for="transfer-amount">Montant</label>
-          <input id="transfer-amount" type="number" inputmode="decimal" required 
-                 placeholder="0,00" value="${esc(initialAmount)}">
+          <div class="transfer-amount-wrap">
+            <input id="transfer-amount" type="number" inputmode="decimal" required
+                   placeholder="0,00" value="${esc(initialAmount)}">
+            <span class="transfer-currency">${esc(settings.currency)}</span>
+          </div>
           <p class="field-hint">Montant en ${settings.currency}</p>
         </div>
-        
         <div class="field">
           <label for="transfer-date">Date</label>
           <input id="transfer-date" type="date" required value="${esc(initialDate)}">
         </div>
-        
         <div class="field">
           <label for="transfer-note">Note (facultatif)</label>
           <textarea id="transfer-note" rows="2" placeholder="Motif du transfert...">${esc(initialNote)}</textarea>
         </div>
       </div>
-      
-      <div class="dialog-foot">
+      <div class="dialog-foot transfer-dialog-foot">
         <button type="button" class="btn btn--ghost" data-close>${icon('x', 13)} Annuler</button>
         ${isEdit ? `<button type="button" class="btn btn--danger btn--sm" data-action="delete-transfer" data-id="${esc(transfer.id)}">${icon('trash', 13)} Supprimer</button>` : ''}
         <button type="submit" class="btn btn--primary">${icon('save', 13)} ${isEdit ? 'Enregistrer' : 'Envoyer'}</button>
       </div>
     </form>
   `
-  
   dialog.addEventListener('close', () => dialog.remove())
   
   const form = dialog.querySelector('#transfer-form')

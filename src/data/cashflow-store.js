@@ -4,7 +4,7 @@
 
 import { storage } from '../core/storage.js'
 import { toast } from '../core/feedback.js'
-import { round2 } from '../core/utils.js'
+import { round2, uid } from '../core/utils.js'
 import {
   emptyCashFlow,
   mergeCashFlow,
@@ -84,7 +84,7 @@ function findPerson(id) {
 }
 
 export function addPerson(input = {}) {
-  const person = normalizePerson({ ...input, id: input.id || `person_${Date.now()}` })
+  const person = normalizePerson({ ...input, id: input.id || uid('person') })
   state = {
     ...state,
     persons: [...state.persons, person],
@@ -144,7 +144,7 @@ function findTransfer(id) {
 export function addTransfer(input = {}) {
   const transfer = normalizeTransfer({
     ...input,
-    id: input.id || `transfer_${Date.now()}`,
+    id: input.id || uid('transfer'),
   })
   
   // Mettre à jour les soldes des personnes

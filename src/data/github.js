@@ -304,6 +304,34 @@ export async function putRemoteList(config, list, sha, settings, bills, expenses
   let mergedCashflow = null
   let mergedDeleted = null
 
+  /* Deux appareils écrivent le même fichier. Un SHA à jour ne prouve pas
+     que notre copie locale est à jour : un appareil resté ouvert avec une
+     ancienne liste peut écraser une saisie faite entre-temps (constaté :
+     une facture ajoutée disparaît ~1 min plus tard, sans pierre tombale).
+     On relit donc le document AVANT chaque écriture et on fusionne par id,
+     exactement comme sur un 409 — la fusion est la même, le délai en moins. */
+  const latest = await fetchRemoteList(config)
+  if (latest.ok && latest.list !== null) {
+    outDeleted = mergeMaps(outDeleted, latest.deleted)
+    /* Le local est l'entrant : sur un même id, sa dernière modification
+       gagne ; les lignes absentes du local mais présentes au distant sont
+       conservées par l'union. */
+    if (Array.isArray(latest.bills)) {
+      outBills = mergeBills(latest.bills, outBills || [], outDeleted).list
+    }
+    if (latest.expenses) {
+      outExpenses = mergeExpenses(latest.expenses, outExpenses || {}, outDeleted).expenses
+    }
+    if (latest.cashflow) {
+      outCashflow = mergeCashFlow(latest.cashflow, outCashflow || {}, outDeleted)
+    }
+    sha = latest.sha
+    mergedBills = outBills
+    mergedExpenses = outExpenses
+    mergedCashflow = outCashflow
+    mergedDeleted = outDeleted
+  }
+
   const buildBody = (ref) => {
     const payload = JSON.stringify(
       {

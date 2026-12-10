@@ -206,6 +206,31 @@ export async function putRemoteList(config, list, sha, settings, bills, expenses
   let mergedCashflow = null
   let mergedDeleted = null
   let outRev = sha
+  /* Même règle que GitHub : un SHA à jour ne garantit pas une copie locale
+     à jour. On relit avant d'écrire pour ne pas écraser la saisie de
+     l'autre appareil ; KV étant éventuellement cohérent, on ignore une
+     lecture plus ancienne que la révision déjà connue. */
+  const latest = await fetchRemoteList(config)
+  if (latest.ok && latest.list !== null && (Number(latest.rev) || 0) >= (Number(outRev) || 0)) {
+    outDeleted = mergeMaps(outDeleted, latest.deleted)
+    /* Le local est l'entrant : une modification locale sur un même id
+       gagne, et les lignes vues seulement au distant sont conservées. */
+    if (Array.isArray(latest.bills)) {
+      outBills = mergeBills(latest.bills, outBills || [], outDeleted).list
+    }
+    if (latest.expenses) {
+      outExpenses = mergeExpenses(latest.expenses, outExpenses || {}, outDeleted).expenses
+    }
+    if (latest.cashflow) {
+      outCashflow = mergeCashFlow(latest.cashflow, outCashflow || {}, outDeleted)
+    }
+    outRev = latest.sha
+    mergedBills = outBills
+    mergedExpenses = outExpenses
+    mergedCashflow = outCashflow
+    mergedDeleted = outDeleted
+  }
+
   let response
   try {
     response = await send(out, outRev, outBills, outExpenses, outDeleted, outCashflow)
