@@ -2,7 +2,9 @@
 /* Photos — compression côté navigateur (canvas, JPEG)                 */
 /* ------------------------------------------------------------------ */
 
-const MAX_SIDE = 900
+/* 720 px garde un ticket lisible et réduit d'un tiers le base64 publié à
+   chaque sauvegarde : c'est l'historique GitHub qui paie, pas l'écran. */
+const MAX_SIDE = 720
 const QUALITY = 0.72
 
 export function isImageFile(file) {

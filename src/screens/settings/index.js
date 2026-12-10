@@ -467,6 +467,11 @@ function aboutTile() {
      ce qui compte, c'est que l'écriture ne soit plus refusée en silence. */
   const ceiling = full ? 0 : Math.max(0, Math.round(80 - (bytes / (10 * 1024 * 1024)) * 100))
   const photoShare = separated && bytes ? Math.round((photoBytes / bytes) * 100) : 0
+  /* Tout le document partagé est réécrit à chaque sauvegarde. Au-delà de
+     10 Mo les envois deviennent lents sur mobile : on le dit ici, avant que
+     l'utilisateur ne se demande pourquoi la synchronisation traîne. */
+  const sharedBytes = bytes + photoBytes
+  const heavy = sharedBytes > 10 * 1024 * 1024
   return `
     ${
       full
@@ -486,6 +491,7 @@ function aboutTile() {
         <span class="badge ${full ? 'badge--orange' : persistent ? 'badge--teal' : 'badge--orange'}">
           ${full ? 'Stockage plein' : persistent ? 'Stockage local actif' : 'Stockage limité'}
         </span>
+        ${heavy ? `<span class="badge badge--orange" title="Les envois deviennent lents ; retirez d'anciens tickets.">Partage volumineux (${readableBytes(sharedBytes)})</span>` : ''}
       </div>`,
       { iconName: 'shield' },
     )}

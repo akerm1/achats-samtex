@@ -169,6 +169,20 @@ async function diskChecks() {
       /Jeton GitHub/.test(settings),
     detail: /provider-card/.test(settings) ? 'deux cartes + champ nommé' : 'choix encore discret',
   })
+  /* Chaque sauvegarde réécrit le document entier : garder les tickets sous
+     720 px et prévenir au-delà de 10 Mo évite de découvrir la limite
+     uniquement quand le téléphone ne peut plus publier. */
+  const photo = fs.readFileSync(path.join(ROOT, 'src/core/photo.js'), 'utf8')
+  const maxSide = Number(photo.match(/MAX_SIDE\s*=\s*(\d+)/)?.[1] || 0)
+  results.push({
+    name: 'Photos : tickets compressés à 720 px',
+    pass: maxSide > 0 && maxSide <= 720,
+    detail: `${maxSide} px`,
+  })
+  results.push({
+    name: 'Réglages : alerte si le document partagé dépasse 10 Mo',
+    pass: /sharedBytes\s*=\s*bytes\s*\+\s*photoBytes/.test(settings) && /Partage volumineux/.test(settings),
+  })
 
   /* L'aiguillage du partage doit transmettre TOUTES les collections. Il n'en
      transmettait que six sur sept : les dépenses étaient perdues entre le
