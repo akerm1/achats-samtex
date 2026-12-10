@@ -53,17 +53,29 @@ assert.equal(published.bills.length, 2)
    c'est le second chemin par lequel une saisie disparaissait au refresh. */
 const expenses = await import('../src/data/expenses-store.js')
 const cashflow = await import('../src/data/cashflow-store.js')
+const { mergeCashFlow } = await import('../src/data/cashflow-model.js')
+expenses.addCategory({ id: 'cat-local', name: 'Local' })
+expenses.addExpense({ id: 'exp-local', date: '2026-12-10', amount: 10 })
+expenses.addInvestment({ id: 'inv-local', date: '2026-12-10', amount: 10 })
 expenses.addRevenue({ id: 'rev-local', date: '2026-12-10', amount: 10 })
 cashflow.addPerson({ id: 'person-local', name: 'Local', balance: 0 })
 expenses.applyRemoteExpenses({ categories: [], expenses: [], investments: [], revenues: [], settings: {} })
 cashflow.applyRemoteCashFlow({ persons: [], transfers: [], settings: {} })
-assert.ok(
-  expenses.getExpenses().revenues.some((r) => r.id === 'rev-local'),
-  'la lecture distante a effacé une recette locale',
-)
+const local = expenses.getExpenses()
+for (const [key, id] of [
+  ['categories', 'cat-local'], ['expenses', 'exp-local'],
+  ['investments', 'inv-local'], ['revenues', 'rev-local'],
+]) {
+  assert.ok(local[key].some((item) => item.id === id), `la lecture distante a effacé ${key}`)
+}
 assert.ok(
   cashflow.getCashFlow().persons.some((p) => p.id === 'person-local'),
   'la lecture distante a effacé une personne locale',
 )
+const transfers = mergeCashFlow(
+  { persons: [], transfers: [{ id: 'transfer-local', amount: 5 }], settings: {} },
+  { persons: [], transfers: [], settings: {} },
+).transfers
+assert.ok(transfers.some((t) => t.id === 'transfer-local'), 'la lecture distante a effacé un transfert local')
 
 console.log('Deux appareils : écriture fusionnée et lecture non destructive OK')
