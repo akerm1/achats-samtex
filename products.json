@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.2",
-  "updatedAt": "2026-12-10T21:38:31.362Z",
+  "updatedAt": "2026-12-10T21:39:50.017Z",
   "settings": {
     "theme": "light"
   },
@@ -4759,6 +4759,7 @@
     "cash.transfers|transfer_1796369299480": 1796369371326,
     "bills|bill-mxdiq73f-69x50t": 1796675027824,
     "bills|bill-mxe3cfbk-jzpax4": 1796697597234,
-    "exp.expenses|exp_1796646409195": 1796646424288
+    "exp.expenses|exp_1796646409195": 1796646424288,
+    "bills|bill-mxi2y8q6-tr31h2": 1796938787585
   }
 }
