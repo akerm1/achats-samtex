@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.5.2",
-  "updatedAt": "2026-12-10T21:38:03.559Z",
+  "updatedAt": "2026-12-10T21:38:31.362Z",
   "settings": {
     "theme": "light"
   },
@@ -4703,6 +4703,14 @@
         "id": "rev-mxi2w0wd-hbf2jw",
         "createdAt": "2026-12-10T21:37:51.757Z",
         "updatedAt": "2026-12-10T21:37:51.757Z"
+      },
+      {
+        "date": "2026-12-10",
+        "amount": 24000,
+        "note": "",
+        "id": "rev-mxi2whm2-t14f6e",
+        "createdAt": "2026-12-10T21:38:13.418Z",
+        "updatedAt": "2026-12-10T21:38:13.418Z"
       }
     ],
     "settings": {
