@@ -267,14 +267,9 @@ export function applyDeletions(map = snapshot()) {
  */
 export function applyRemoteCashFlow(incoming) {
   if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return false
-  const map = snapshot()
-  const keep = (key, collection) =>
-    Array.isArray(incoming[key]) ? without(map, collection, incoming[key]) : incoming[key]
-  const next = normalizeCashFlow({
-    ...incoming,
-    persons: keep('persons', DELETED.cashPersons),
-    transfers: keep('transfers', DELETED.cashTransfers),
-  })
+  /* Fusion, pas remplacement : un document distant plus ancien ne doit pas
+     faire disparaître une personne ou un transfert saisi ici. */
+  const next = mergeCashFlow(state, incoming, snapshot())
   if (JSON.stringify(next) === JSON.stringify(state)) return false
   state = next
   persist()

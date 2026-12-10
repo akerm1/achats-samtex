@@ -49,4 +49,21 @@ const ids = (published?.bills || []).map((bill) => bill.id)
 assert.ok(ids.includes('bill-a') && ids.includes('bill-b'), `factures publiées : ${ids.join(', ')}`)
 assert.equal(published.bills.length, 2)
 
-console.log('Deux appareils : la publication fusionne le distant avant d’écrire OK')
+/* Une lecture distante plus pauvre que le local ne doit rien effacer :
+   c'est le second chemin par lequel une saisie disparaissait au refresh. */
+const expenses = await import('../src/data/expenses-store.js')
+const cashflow = await import('../src/data/cashflow-store.js')
+expenses.addRevenue({ id: 'rev-local', date: '2026-12-10', amount: 10 })
+cashflow.addPerson({ id: 'person-local', name: 'Local', balance: 0 })
+expenses.applyRemoteExpenses({ categories: [], expenses: [], investments: [], revenues: [], settings: {} })
+cashflow.applyRemoteCashFlow({ persons: [], transfers: [], settings: {} })
+assert.ok(
+  expenses.getExpenses().revenues.some((r) => r.id === 'rev-local'),
+  'la lecture distante a effacé une recette locale',
+)
+assert.ok(
+  cashflow.getCashFlow().persons.some((p) => p.id === 'person-local'),
+  'la lecture distante a effacé une personne locale',
+)
+
+console.log('Deux appareils : écriture fusionnée et lecture non destructive OK')

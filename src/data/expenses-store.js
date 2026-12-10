@@ -408,26 +408,12 @@ export function applyDeletions(map = snapshot()) {
 
 export function applyRemoteExpenses(incoming) {
   if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return false
-  /* Le distant remplace, mais une ligne supprimée ICI ne doit pas revenir :
-     sa pierre tombale est plus récente que le document lu. Sans ce filtre,
-     chaque rafraîchissement réinstallait la dépense (le serveur la garde tant
-     qu'un appareil ne republie pas), et le symptôme était exactement
-     « je supprime, je recharge, elle est de retour ». */
-  const map = snapshot()
-  /* Le filtre passe AVANT la normalisation : `normalizeExpense` date une
-     ligne dépourvue de `updatedAt` à l'instant présent, ce qui la rendrait
-     plus récente que sa pierre tombale — elle reviendrait donc à chaque
-     lecture. Sur la donnée brute, une date absente vaut 0 et la suppression
-     gagne. */
-  const keep = (key, collection) =>
-    Array.isArray(incoming[key]) ? without(map, collection, incoming[key]) : incoming[key]
-  const next = normalizeExpenses({
-    ...incoming,
-    categories: keep('categories', DELETED.categories),
-    expenses: keep('expenses', DELETED.expenses),
-    investments: keep('investments', DELETED.expenseInvestments),
-    revenues: keep('revenues', DELETED.revenues),
-  })
+  /* Le distant est fusionné, pas substitué : un document plus ancien (un
+     appareil en lecture seule, un SHA périmé, une écriture perdue) ne doit
+     jamais effacer une ligne saisie ici. Sur un même id, le distant gagne ;
+     les lignes qu'il ne connaît pas restent. Les pierres tombales écartent
+     toujours ce qui a vraiment été supprimé ailleurs. */
+  const next = mergeExpenses(state, incoming, snapshot()).expenses
   if (JSON.stringify(next) === JSON.stringify(state)) return false
   state = next
   queuePersist()

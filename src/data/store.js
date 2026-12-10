@@ -701,8 +701,11 @@ async function syncWithRemote() {
      lui, reste une suppression et s'applique. */
   if (Array.isArray(remote.bills)) {
     const remoteBills = normalizeBillList(deletions.without(deletions.snapshot(), DELETED.bills, remote.bills))
-    if (JSON.stringify(remoteBills) !== JSON.stringify(bills)) {
-      bills = remoteBills
+    /* Fusion : une facture absente du document distant n'est pas une
+       suppression — c'est souvent une saisie locale pas encore publiée. */
+    const merged = mergeBills(bills, remoteBills, deletions.snapshot()).list
+    if (JSON.stringify(merged) !== JSON.stringify(bills)) {
+      bills = merged
       await queuePersistBills()
       changed = true
     }
@@ -857,7 +860,8 @@ async function connectDefault() {
      recettes mais pas le reste — exactement le symptôme d'un partage à
      moitié chargé. */
   if (Array.isArray(remote.bills)) {
-    bills = normalizeBillList(deletions.without(deletions.snapshot(), DELETED.bills, remote.bills))
+    const remoteBills = normalizeBillList(deletions.without(deletions.snapshot(), DELETED.bills, remote.bills))
+    bills = mergeBills(bills, remoteBills, deletions.snapshot()).list
     await queuePersistBills()
   }
   expensesStore.applyRemoteExpenses(remote.expenses)
