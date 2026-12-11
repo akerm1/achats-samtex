@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.9.0",
-  "updatedAt": "2026-12-11T09:42:54.909Z",
+  "updatedAt": "2026-12-11T09:43:16.019Z",
   "settings": {
     "theme": "light"
   },
@@ -5267,7 +5267,7 @@
       {
         "id": "person_salim",
         "name": "Salim",
-        "balance": 11500,
+        "balance": 0,
         "note": "",
         "createdAt": "2026-11-21T11:47:55.333Z",
         "updatedAt": "2026-12-11T09:39:15.191Z"
