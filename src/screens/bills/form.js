@@ -142,7 +142,7 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
       photoHQ = hq
       // Store HQ in IndexedDB with a temporary ID
       photoTempId = uid('tmp')
-      await photoStore.put(photoTempId, hq, 'receipt')
+      await photoStore.put(photoTempId, hq, 'receipt-hq')
       paintPreview()
       setMessage(`Photo prête (${readableSize(sync)} sync, ${readableSize(hq)} local).`, 'ok')
     } catch (error) {
@@ -196,7 +196,7 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
       // Move HQ photo from temp ID to actual bill ID
       if (photoTempId && photoHQ && saved.id !== photoTempId) {
         photoStore.remove([photoTempId])
-        photoStore.put(saved.id, photoHQ, 'receipt')
+        photoStore.put(saved.id, photoHQ, 'receipt-hq')
         photoTempId = null
       }
       toast(editing ? `Facture « ${saved.supplier} » mise à jour.` : `Facture « ${saved.supplier} » ajoutée.`, { type: 'ok' })
