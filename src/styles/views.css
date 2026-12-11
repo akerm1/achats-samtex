@@ -2424,13 +2424,14 @@
 
   .settings-main {
     position: relative;
+    min-height: 100vh;
   }
 
   .settings-main::before {
     content: '';
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(4px);
     opacity: 0;
     visibility: hidden;
@@ -2443,31 +2444,68 @@
     visibility: visible;
   }
 
-  /* Bouton menu pour mobile */
-  .screen-head::before {
-    content: none;
-  }
-
   .screen-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 16px;
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
+
+  .settings-menu-btn {
+    display: grid;
+    place-items: center;
   }
 
   .screen-head-main {
     flex: 1;
     min-width: 0;
   }
+
+  .screen-eyebrow {
+    margin-bottom: 2px;
+  }
+
+  .screen-title {
+    font-size: var(--text-lg);
+  }
+
+  .screen-sub {
+    display: none;
+  }
 }
 
 @media (max-width: 720px) {
   .settings-content {
-    padding: 16px;
+    padding: 16px 12px;
+  }
+
+  .panel-header {
+    margin-bottom: 20px;
+  }
+
+  .panel-header h2 {
+    font-size: var(--text-lg);
+  }
+
+  .settings-card {
+    margin-bottom: 16px;
+    border-radius: var(--radius-md);
   }
 
   .card-header {
-    padding: 16px;
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .card-header svg {
+    width: 20px;
+    height: 20px;
   }
 
   .card-body {
@@ -2476,21 +2514,30 @@
 
   .provider-options {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .provider-option {
+    padding: 12px;
   }
 
   .fields-grid,
   .fields-grid--3 {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .status-grid {
     grid-template-columns: 1fr;
+    gap: 10px;
+    padding-top: 12px;
   }
 
   .action-row,
   .form-actions {
     flex-direction: column;
     align-items: stretch;
+    gap: 8px;
   }
 
   .action-row .btn,
@@ -2500,22 +2547,40 @@
     justify-content: center;
   }
 
+  .form-message {
+    min-width: 0;
+    text-align: center;
+  }
+
   .theme-options {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .theme-option {
     justify-content: center;
+    padding: 14px;
   }
 }
 
 @media (max-width: 480px) {
+  .screen-head {
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .settings-menu-btn {
+    width: 40px;
+    height: 40px;
+  }
+
   .screen-title {
-    font-size: var(--text-xl);
+    font-size: var(--text-md);
   }
 
   .panel-header h2 {
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
   }
 }
 
