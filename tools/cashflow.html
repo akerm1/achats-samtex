@@ -230,6 +230,58 @@ try {
     Boolean(dialog()?.querySelector('#transfer-form')) && Boolean(dialog()?.querySelector('#transfer-amount')?.value))
   dialog()?.querySelector('.dialog-sheet-foot [data-close]')?.click()
 
+  /* Recette répartie sur la caisse des personnes. */
+  const expStore = await import('/src/data/expenses-store.js')
+  const { openRevenueForm } = await import('/src/screens/expenses/forms/revenue.js')
+  const before1 = balance('p1')
+  const before2 = balance('p2')
+
+  openRevenueForm()
+  await sleep(20)
+  const revForm = dialog()?.querySelector('#revenue-form')
+  check('recette : la section caisse apparaît', Boolean(revForm?.querySelector('[data-split-rows]')))
+
+  const revAmount = revForm.querySelector('[name="amount"]')
+  revAmount.value = '1000'
+  revAmount.dispatchEvent(new Event('input', { bubbles: true }))
+  const firstRow = revForm.querySelector('.split-row')
+  check('recette : le montant propose une personne et la totalité',
+    revForm.querySelectorAll('.split-row').length === 1 &&
+      Number(firstRow?.querySelector('.split-amount input')?.value) === 1000)
+  check('recette : la personne suggérée est la plus grosse caisse',
+    firstRow?.querySelector('select')?.value === 'p1',
+    firstRow?.querySelector('select')?.value)
+
+  const firstAmount = firstRow.querySelector('.split-amount input')
+  firstAmount.value = '700'
+  firstAmount.dispatchEvent(new Event('change', { bubbles: true }))
+  const splitRows = revForm.querySelectorAll('.split-row')
+  check('recette : 700 sur 1 000 propose une deuxième personne pour 300',
+    splitRows.length === 2 && Number(splitRows[1].querySelector('.split-amount input').value) === 300,
+    `${splitRows.length} ligne(s)`)
+  check('recette : les deux personnes sont différentes',
+    splitRows[0].querySelector('select').value !== splitRows[1].querySelector('select').value)
+
+  revForm.querySelector('[name="date"]').value = '2026-12-11'
+  revForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+  await sleep(40)
+  const savedRevenue = expStore.getExpenses().revenues.at(-1)
+  check('recette : les parts sont enregistrées', savedRevenue?.cashSplits?.length === 2)
+  check('recette : la première personne reçoit 700', balance('p1') === before1 + 700, String(balance('p1')))
+  check('recette : la deuxième reçoit 300', balance('p2') === before2 + 300, String(balance('p2')))
+  check('recette : la feuille se ferme après ajout', !dialog())
+
+  openRevenueForm(savedRevenue)
+  await sleep(20)
+  check('recette : la modification retrouve la répartition',
+    dialog()?.querySelectorAll('.split-row').length === 2)
+  dialog()?.querySelector('[data-close]')?.click()
+
+  expStore.deleteRevenue(savedRevenue.id)
+  check('recette : supprimer rend l’argent à la caisse',
+    balance('p1') === before1 && balance('p2') === before2,
+    `${balance('p1')} / ${balance('p2')}`)
+
   check('aucune erreur JavaScript', errors.length === 0, errors.join(' | '))
 } catch (error) {
   check('banc : exécution complète', false, error.message)

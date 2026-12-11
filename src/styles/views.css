@@ -1493,6 +1493,92 @@
   min-height: 40px;
 }
 
+/* Répartition d'une recette sur la caisse ---------------------------- */
+
+.split-box {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.split-box legend {
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.split-box .field-hint {
+  margin: 0;
+}
+
+.split-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.split-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.split-row .select,
+.split-row .input {
+  min-height: 40px;
+}
+
+.split-amount {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.split-amount input {
+  width: 100%;
+  padding-right: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.split-amount span {
+  position: absolute;
+  right: 11px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.split-add {
+  justify-self: start;
+}
+
+.split-summary {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.split-summary.is-ok {
+  color: var(--success);
+}
+
+.split-summary.is-over {
+  color: var(--danger);
+}
+
 .day-entry-main {
   flex: 1;
   min-width: 0;

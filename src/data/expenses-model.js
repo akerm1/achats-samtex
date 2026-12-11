@@ -97,6 +97,18 @@ export const normalizeInvestmentList = (list) => {
   return list.filter((item) => item && typeof item === 'object').map(normalizeInvestment)
 }
 
+/** Répartition d'une recette sur la caisse des personnes. */
+export function normalizeCashSplits(list) {
+  if (!Array.isArray(list)) return []
+  return list
+    .filter((item) => item && typeof item === 'object')
+    .map((item) => ({
+      personId: String(item.personId ?? '').trim(),
+      amount: round2(toNumber(item.amount) || 0),
+    }))
+    .filter((item) => item.personId && item.amount > 0)
+}
+
 /** Normalise une recette (revenu quotidien). */
 export function normalizeRevenue(raw = {}) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
@@ -107,6 +119,8 @@ export function normalizeRevenue(raw = {}) {
     date: String(source.date ?? '').trim() || new Date().toISOString().slice(0, 10),
     amount: amount !== null ? round2(amount) : 0,
     note: String(source.note ?? '').trim(),
+    /* Parts versées à la caisse des personnes (`[]` = recette non répartie). */
+    cashSplits: normalizeCashSplits(source.cashSplits),
     createdAt: source.createdAt || new Date().toISOString(),
     updatedAt: source.updatedAt || new Date().toISOString(),
   }

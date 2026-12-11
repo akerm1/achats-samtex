@@ -16,6 +16,7 @@ import {
   normalizeRevenue,
 } from './expenses-model.js'
 import { DELETED, mark, snapshot, stampFor, without } from './deletions.js'
+import { applySplitDeltas } from './cashflow-store.js'
 
 const KEY = 'purchase-gros-expenses-v1'
 const SEEDED_KEY = 'purchase-gros-expenses-seeded-v1'
@@ -308,9 +309,19 @@ function findRevenue(id) {
   return state.revenues.find((r) => r.id === id) || null
 }
 
+/** Les parts d'une recette, signées : +1 pour créditer, −1 pour annuler. */
+const splitDeltas = (splits, sign = 1) =>
+  (Array.isArray(splits) ? splits : []).map((part) => ({
+    personId: part.personId,
+    delta: sign * (part.amount || 0),
+  }))
+
 export function addRevenue(input = {}) {
   const rev = normalizeRevenue({ ...input, id: input.id || uid('rev') })
   state = { ...state, revenues: [...state.revenues, rev] }
+  /* L'argent reçu est versé tout de suite dans la caisse des personnes
+     choisies (voir le formulaire Recette). */
+  applySplitDeltas(splitDeltas(rev.cashSplits, 1))
   touch()
   return rev
 }
@@ -320,6 +331,9 @@ export function updateRevenue(id, changes = {}) {
   if (!current) return null
   const next = normalizeRevenue({ ...current, ...changes, id: current.id })
   state = { ...state, revenues: state.revenues.map((r) => (r.id === id ? next : r)) }
+  /* On annule l'ancienne répartition puis on applique la nouvelle : un
+     simple changement de personne ou de montant reste juste. */
+  applySplitDeltas([...splitDeltas(current.cashSplits, -1), ...splitDeltas(next.cashSplits, 1)])
   touch()
   return next
 }
@@ -330,6 +344,7 @@ export function deleteRevenue(id) {
   const rev = state.revenues[index]
   state = { ...state, revenues: state.revenues.filter((r) => r.id !== id) }
   mark(DELETED.revenues, id, stampFor(rev))
+  applySplitDeltas(splitDeltas(rev.cashSplits, -1))
   touch()
   return { rev, index }
 }

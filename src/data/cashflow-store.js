@@ -129,6 +129,37 @@ export function creditPerson(id, amount) {
   return person
 }
 
+/**
+ * Variation groupée des soldes — une recette répartie sur plusieurs
+ * personnes applique ses parts en une seule écriture. `deltas` :
+ * `[{ personId, delta }]` (delta négatif pour annuler une répartition).
+ * Pas de toast : l'appelant raconte déjà l'action.
+ */
+export function applySplitDeltas(deltas = []) {
+  const byPerson = new Map()
+  for (const item of deltas) {
+    const value = round2(item?.delta)
+    if (!item?.personId || !Number.isFinite(value) || value === 0) continue
+    byPerson.set(item.personId, round2((byPerson.get(item.personId) || 0) + value))
+  }
+  if (!byPerson.size) return false
+
+  let changed = false
+  for (const [personId, delta] of byPerson) {
+    const person = findPerson(personId)
+    if (!person) continue
+    person.balance = round2((person.balance || 0) + delta)
+    person.updatedAt = new Date().toISOString()
+    changed = true
+  }
+  if (!changed) return false
+
+  state = { ...state, persons: state.persons.map((p) => findPerson(p.id) || p) }
+  persist()
+  emit()
+  return true
+}
+
 export function deletePerson(id) {
   const index = state.persons.findIndex(p => p.id === id)
   if (index < 0) return null
