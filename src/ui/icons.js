@@ -9,6 +9,7 @@ export const icons = {
   /* Actions génériques */
   plus: S('<path d="M5 12h14"/><path d="M12 5v14"/>'),
   minus: S('<path d="M5 12h14"/>'),
+  menu: S('<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>'),
   search: S('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
   searchX: S(
     '<path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
@@ -36,6 +37,7 @@ export const icons = {
 
   /* Navigation */
   home: S('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'),
+  database: S('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14"/><path d="M21 5v14"/><ellipse cx="12" cy="19" rx="9" ry="3"/>'),
   user: S('<circle cx="12" cy="7" r="4"/><path d="M5.5 20.5a7.5 7.5 0 0 1 13 0"/>'),
   send: S('<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>'),
   wallet: S('<rect width="22" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/><path d="M6 19h12"/><circle cx="12" cy="16" r="1"/>'),

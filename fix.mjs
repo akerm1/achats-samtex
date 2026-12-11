@@ -1,0 +1,1 @@
+﻿const fs=require(fs);let c=fs.readFileSync(src/screens/bills/index.js,utf8);c=c.replace(const displayPhoto = bill.photoHQ || bill.photo,const displayPhoto = bill.photoHQ || bill.photo || " \\\);fs.writeFileSync(src/screens/bills/index.js,c);console.log(ok)
