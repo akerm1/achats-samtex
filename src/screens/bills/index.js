@@ -206,8 +206,8 @@ function renderBillCard(bill) {
         <div class="card-actions">
           ${
             bill.isPaid
-              ? `<span class="badge badge--teal">${icon('check', 10)} PayÃ©e</span>`
-              : `<button type="button" class="btn btn--ghost btn--sm" data-action="toggle-paid" data-id="${esc(bill.id)}">${icon('check', 13)} PayÃ©e</button>`
+              ? `<span class="badge badge--teal">${icon('check', 10)} Payée</span>`
+              : `<button type="button" class="btn btn--ghost btn--sm" data-action="toggle-paid" data-id="${esc(bill.id)}">${icon('check', 13)} Payer</button>`
           }
           ${
             displayPhoto
