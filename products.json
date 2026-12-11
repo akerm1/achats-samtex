@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.9.0",
-  "updatedAt": "2026-12-11T09:42:09.975Z",
+  "updatedAt": "2026-12-11T09:42:54.909Z",
   "settings": {
     "theme": "light"
   },
@@ -226,6 +226,17 @@
       "paidAt": "2026-12-10T21:19:04.552Z",
       "createdAt": "2026-12-10T21:19:04.552Z",
       "updatedAt": "2026-12-11T09:32:15.355Z"
+    },
+    {
+      "supplier": "nana malika",
+      "amount": 7000,
+      "photo": "",
+      "note": "",
+      "status": "paid",
+      "id": "bill-mxisscwr-6i5960",
+      "paidAt": "2026-12-11T09:42:50.715Z",
+      "createdAt": "2026-12-11T09:42:50.715Z",
+      "updatedAt": "2026-12-11T09:42:50.715Z"
     }
   ],
   "expenses": {
