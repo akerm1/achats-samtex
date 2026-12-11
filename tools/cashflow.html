@@ -125,19 +125,24 @@ try {
   const head = sheet?.querySelector('.dialog-sheet-head')
   const iconTile = sheet?.querySelector('.dialog-sheet-icon')
   const amountInput = form?.querySelector('#transfer-amount')
+  const sheetStyle = sheet ? getComputedStyle(sheet) : null
+  const iconStyle = iconTile ? getComputedStyle(iconTile) : null
   check('style : l’en-tête est en ligne (flex)',
     head && getComputedStyle(head).display === 'flex',
     head ? getComputedStyle(head).display : 'absent')
-  check('style : la pastille d’icône est un carré accentué',
-    iconTile && Math.round(parseFloat(getComputedStyle(iconTile).width)) === 44 &&
-      getComputedStyle(iconTile).backgroundColor !== 'rgba(0, 0, 0, 0)',
-    iconTile ? `${getComputedStyle(iconTile).width} / ${getComputedStyle(iconTile).backgroundColor}` : 'absente')
+  check('style : la pastille d’icône est en dégradé',
+    iconStyle && iconStyle.backgroundImage.includes('gradient'),
+    iconStyle ? iconStyle.backgroundImage.slice(0, 40) : 'absente')
   check('style : le montant est en gros chiffres',
-    amountInput && parseFloat(getComputedStyle(amountInput).fontSize) >= 20,
+    amountInput && parseFloat(getComputedStyle(amountInput).fontSize) >= 26,
     amountInput ? getComputedStyle(amountInput).fontSize : 'absent')
+  check('style : feuille en verre — coins 26 px et fond flouté',
+    sheetStyle && Math.round(parseFloat(sheetStyle.borderTopLeftRadius)) === 26 &&
+      sheetStyle.backdropFilter.includes('blur'),
+    sheetStyle ? `${sheetStyle.borderTopLeftRadius} / ${sheetStyle.backdropFilter}` : 'absente')
   check('style : la feuille a sa largeur moderne (540 px)',
-    sheet && Math.abs(parseFloat(getComputedStyle(sheet).width) - 540) <= 2,
-    sheet ? getComputedStyle(sheet).width : 'absente')
+    sheetStyle && Math.abs(parseFloat(sheetStyle.width) - 540) <= 2,
+    sheetStyle ? sheetStyle.width : 'absente')
 
   check('dialogue : le dernier destinataire de Salim est suggéré', to?.value === 'p1', to?.value)
 
