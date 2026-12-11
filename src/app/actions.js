@@ -209,10 +209,12 @@ export const ACTIONS = {
        automatiques ne doit pas empêcher l'utilisateur de réessayer. */
     const result = await wakeUp()
     if (!result.ok) return
-    toast(
-      result.status === 'local' ? 'Liste enregistrée localement.' : 'Liste actualisée depuis GitHub.',
-      { type: 'ok' },
-    )
+    if (result.status === 'local') {
+      toast('Liste enregistrée en local (pas de partage configuré).', { type: 'ok' })
+    } else {
+      /* status === 'ready' : push terminé, données confirmées sur GitHub. */
+      toast('Données synchronisées avec GitHub.', { type: 'ok' })
+    }
   },
   'disconnect-github': () => handleDisconnect(),
   'export-json': () => {
