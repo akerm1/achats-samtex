@@ -17,14 +17,14 @@ let layout = 'cards'
 
 const SORT_OPTIONS = [
   { value: 'recent', label: 'Plus rÃ©centes' },
-  { value: 'supplier', label: 'Fournisseur (A â†’ Z)' },
-  { value: 'amount', label: 'Montant Ã©levÃ©' },
+  { value: 'supplier', label: 'Fournisseur (A → Z)' },
+  { value: 'amount', label: 'Montant élevé' },
 ]
 
 const STATUS_TABS = [
   { value: 'all', label: 'Toutes' },
   { value: BILL_STATUS.PENDING, label: 'En attente' },
-  { value: BILL_STATUS.PAID, label: 'PayÃ©es' },
+  { value: BILL_STATUS.PAID, label: 'Payées' },
 ]
 
 let statusFilter = 'all'
@@ -39,14 +39,14 @@ function counts() {
 }
 
 /**
- * Les factures ne voyagent que par le lien privÃ© : `products.json` ne les
+ * Les factures ne voyagent que par le lien privé : `products.json` ne les
  * porte pas. Sans cette ligne, quelqu'un peut ajouter un ticket, changer
- * d'appareil, et croire Ã  une perte de donnÃ©es. Une phrase vaut mieux.
+ * d'appareil, et croire à une perte de données. Une phrase vaut mieux.
  */
 function syncNote() {
   const { provider } = getState()
   if (provider === PROVIDER_WORKER) return ''
-  return `<p class="screen-note">${icon('cloud', 12)} Les factures ne sont synchronisÃ©es qu'avec le lien privÃ© Cloudflare â€” ici, elles restent sur cet appareil.</p>`
+  return `<p class="screen-note">${icon('cloud', 12)} Les factures ne sont synchronisées qu'avec le lien privé Cloudflare — ici, elles restent sur cet appareil.</p>`
 }
 
 function header() {

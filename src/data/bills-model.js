@@ -23,6 +23,7 @@ export function normalizeBill(raw = {}) {
     note: String(source.note ?? '').trim(),
     status: source.status === BILL_STATUS.PAID ? BILL_STATUS.PAID : BILL_STATUS.PENDING,
     paidAt: source.status === BILL_STATUS.PAID ? source.paidAt || createdAt : null,
+    date: String(source.date ?? '').trim() || new Date().toISOString().slice(0, 10),
     createdAt,
     updatedAt: source.updatedAt || createdAt,
   }

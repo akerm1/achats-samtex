@@ -67,6 +67,11 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
                    autocomplete="off" placeholder="Ex. 150,00" value="${bill?.amount ?? ''}">
           </div>
           <div class="field">
+            <label for="bill-date">Date</label>
+            <input class="input" id="bill-date" data-field="date" type="date"
+                   value="${bill?.date || new Date().toISOString().slice(0, 10)}">
+          </div>
+          <div class="field">
             <label>Statut</label>
             <div class="segmented" role="group" aria-label="Statut de la facture">
               ${Object.entries(BILL_STATUS).map(
@@ -176,6 +181,7 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
     const supplier = String(field('supplier')?.value || '').trim()
     const amount = toNumber(field('amount')?.value)
     const note = field('note')?.value || ''
+    const date = field('date')?.value || ''
 
     if (!supplier) {
       setMessage('Le fournisseur est obligatoire.', 'error')
@@ -189,6 +195,7 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
       photoHQ,
       note,
       status,
+      date,
     }
 
     try {
