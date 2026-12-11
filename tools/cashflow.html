@@ -92,11 +92,15 @@ try {
 
   const saved = () => store.getCashFlow()
   const balance = (id) => saved().persons.find(p => p.id === id)?.balance
-  const dialog = () => document.querySelector('dialog[open]')
+  const dialog = () => Array.from(document.querySelectorAll('dialog[open]')).pop() || null
 
   check('cartes : chaque personne porte Transférer et +',
     stage.querySelectorAll('.person-card [data-action="open-transfer-form"][data-person-id]').length === 3 &&
     stage.querySelectorAll('.person-card [data-action="credit-person"]').length === 3)
+
+  check('cartes : plus de suppression sur la carte, mais une remise à zéro',
+    !stage.querySelector('.person-card [data-action="delete-person"]') &&
+    stage.querySelectorAll('.person-card [data-action="reset-person-balance"]').length === 3)
 
   check(' Historique : les transferts sont masqués au départ',
     !stage.querySelector('.transfer-card'))
@@ -197,21 +201,38 @@ try {
   dialog()?.click()
   check('fermeture : un clic hors de la feuille la ferme', !dialog())
 
-  /* Suppression : la confirmation reste ouverte tant qu'on n'a pas choisi. */
+  /* Remise à zéro du solde, depuis la carte. */
   cashflowView.update()
-  stage.querySelector('.person-card[data-id="p3"] [data-action="delete-person"]')?.click()
+  stage.querySelector('.person-card[data-id="p3"] [data-action="reset-person-balance"]')?.click()
   await sleep(20)
   const confirm = dialog()
-  check('suppression : la confirmation s’ouvre', Boolean(confirm?.querySelector('[data-confirm]')))
+  check('solde : la confirmation de remise à zéro s’ouvre', Boolean(confirm?.querySelector('[data-confirm]')))
   confirm?.querySelector('.dialog-sheet-foot [data-cancel]')?.click()
   await sleep(20)
-  check('suppression : Annuler la confirmation ne supprime rien', Boolean(balance('p3')) && !dialog())
+  check('solde : Annuler laisse le solde intact', balance('p3') === 20 && !dialog())
 
-  stage.querySelector('.person-card[data-id="p3"] [data-action="delete-person"]')?.click()
+  stage.querySelector('.person-card[data-id="p3"] [data-action="reset-person-balance"]')?.click()
   await sleep(20)
   dialog()?.querySelector('[data-confirm]')?.click()
   await sleep(30)
-  check('suppression : Confirmer retire la personne', !saved().persons.some(p => p.id === 'p3') && !dialog())
+  check('solde : Confirmer remet le solde à zéro', balance('p3') === 0 && !dialog())
+
+  /* La suppression a déménagé dans la fiche de la personne. */
+  stage.querySelector('.person-card[data-id="p3"] [data-action="edit-person-balance"]')?.click()
+  await sleep(20)
+  check('personne : la fiche porte la suppression', Boolean(dialog()?.querySelector('#person-form [data-person-delete]')))
+  dialog()?.querySelector('[data-person-delete]')?.click()
+  await sleep(50)
+  check('personne : la suppression demande confirmation', Boolean(dialog()?.querySelector('[data-confirm]')))
+  dialog()?.querySelector('[data-cancel]')?.click()
+  await sleep(20)
+  check('personne : Annuler garde la personne', saved().persons.some(p => p.id === 'p3'))
+
+  dialog()?.querySelector('[data-person-delete]')?.click()
+  await sleep(50)
+  dialog()?.querySelector('[data-confirm]')?.click()
+  await sleep(30)
+  check('personne : Confirmer supprime la personne', !saved().persons.some(p => p.id === 'p3') && !dialog())
 
   /* Les autres commandes de l'écran. */
   stage.querySelector('[data-action="open-person-form"]')?.click()

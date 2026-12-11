@@ -132,7 +132,7 @@ function renderPersonCard(person, balances, settings) {
           <button type="button" class="btn btn--secondary btn--sm" data-action="open-transfer-form" data-person-id="${esc(person.id)}">${icon('send', 13)} Transférer</button>
           <button type="button" class="icon-btn icon-btn--plain" data-action="credit-person" data-id="${esc(person.id)}" aria-label="Ajouter un montant reçu" title="Ajouter un montant reçu">${icon('plus', 14)}</button>
           <button type="button" class="icon-btn icon-btn--plain" data-action="edit-person-balance" data-id="${esc(person.id)}" aria-label="Modifier le solde" title="Modifier le solde">${icon('edit', 13)}</button>
-          <button type="button" class="icon-btn icon-btn--plain is-danger" data-action="delete-person" data-id="${esc(person.id)}" aria-label="Supprimer" title="Supprimer">${icon('trash', 14)}</button>
+          <button type="button" class="icon-btn icon-btn--plain" data-action="reset-person-balance" data-id="${esc(person.id)}" aria-label="Remettre le solde à zéro" title="Remettre le solde à zéro">${icon('undo', 14)}</button>
         </div>
       </div>
     </article>`
@@ -292,6 +292,7 @@ export function openPersonForm(person = null) {
       </div>
       
       <div class="dialog-foot dialog-sheet-foot">
+        ${isEdit ? `<button type="button" class="btn btn--danger btn--sm" data-person-delete>${icon('trash', 13)} Supprimer</button>` : ''}
         <button type="button" class="btn btn--ghost" data-close>${icon('x', 13)} Annuler</button>
         <button type="submit" class="btn btn--primary">${icon('save', 13)} ${isEdit ? 'Enregistrer' : 'Ajouter'}</button>
       </div>
@@ -331,6 +332,19 @@ export function openPersonForm(person = null) {
     }
   })
   
+  form.querySelector('[data-person-delete]')?.addEventListener('click', async () => {
+    const confirmed = await confirmAction({
+      title: 'Supprimer cette personne ?',
+      message: 'Cette action supprimera aussi tous les transferts associés.',
+      confirmLabel: 'Supprimer',
+      danger: true,
+    })
+    if (!confirmed) return
+    cashflowStore.deletePerson(person.id)
+    toast('Personne supprimée.', { type: 'info' })
+    closeDialog(dialog)
+  })
+
   form.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeDialog(dialog)))
   document.body.appendChild(dialog)
   dialog.showModal()
@@ -632,19 +646,19 @@ function bindActions() {
     })
   })
   
-  host.querySelectorAll('[data-action="delete-person"]').forEach(btn => {
-    btn.addEventListener('click', async (event) => {
-      const id = btn.dataset.id
+  host.querySelectorAll('[data-action="reset-person-balance"]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const person = cashflowStore.getCashFlow().persons.find(p => p.id === btn.dataset.id)
+      if (!person) return
       const confirmed = await confirmAction({
-        title: 'Supprimer cette personne ?',
-        message: 'Cette action supprimera aussi tous les transferts associés.',
-        confirmLabel: 'Supprimer',
+        title: 'Remettre le solde à zéro ?',
+        message: `Le solde de ${person.name} passera à 0. Les transferts restent dans l'historique.`,
+        confirmLabel: 'Remettre à 0',
         danger: true,
       })
-      if (confirmed) {
-        cashflowStore.deletePerson(id)
-        toast('Personne supprimée.', { type: 'info' })
-      }
+      if (!confirmed) return
+      cashflowStore.updatePerson(person.id, { balance: 0 })
+      toast(`Solde de ${person.name} remis à zéro.`, { type: 'info' })
     })
   })
   
