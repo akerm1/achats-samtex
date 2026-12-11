@@ -1,7 +1,7 @@
 {
   "version": 8,
-  "client": "10.9.0",
-  "updatedAt": "2026-12-11T09:46:05.534Z",
+  "client": "10.9.2",
+  "updatedAt": "2026-12-11T10:10:14.812Z",
   "settings": {
     "theme": "light"
   },
@@ -5279,6 +5279,14 @@
         "id": "person_1795628700378",
         "createdAt": "2026-11-25T17:45:00.379Z",
         "updatedAt": "2026-12-11T09:43:19.099Z"
+      },
+      {
+        "name": "moh",
+        "balance": 0,
+        "note": "",
+        "id": "person-mxitrc3n-q4lqdm",
+        "createdAt": "2026-12-11T10:10:02.627Z",
+        "updatedAt": "2026-12-11T10:10:02.628Z"
       }
     ],
     "transfers": [],
