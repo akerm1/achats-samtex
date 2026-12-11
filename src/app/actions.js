@@ -92,7 +92,7 @@ export const ACTIONS = {
   },
   'preview-bill-photo': (node) => {
     const bill = getBills().find((item) => item.id === node.dataset.id)
-    if (bill?.photo) openReceiptPreview({ name: bill.supplier, receipt: bill.photo })
+    if (bill?.photoHQ || bill?.photo) openReceiptPreview({ name: bill.supplier, receipt: bill.photoHQ || bill.photo })
   },
   'delete-bill': (node) => handleDeleteBill(node.dataset.id),
   'toggle-paid': (node) => toggleBillPaid(node.dataset.id),
