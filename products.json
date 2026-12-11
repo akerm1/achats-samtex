@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.9.0",
-  "updatedAt": "2026-12-11T09:43:23.027Z",
+  "updatedAt": "2026-12-11T09:45:34.051Z",
   "settings": {
     "theme": "light"
   },
@@ -5301,9 +5301,9 @@
     "bills|bill-mx8nt33f-6zwti5": 1796369155906,
     "cash.persons|person_1795373557071": 1796369371324,
     "cash.transfers|transfer_1796369299480": 1796369371326,
+    "exp.expenses|exp_1796646409195": 1796646424288,
     "bills|bill-mxdiq73f-69x50t": 1796675027824,
     "bills|bill-mxe3cfbk-jzpax4": 1796697597234,
-    "exp.expenses|exp_1796646409195": 1796646424288,
     "bills|bill-mxi2y8q6-tr31h2": 1796938787585,
     "bills|bill-mxi45mys-3s4aiz": 1796940847265,
     "bills|bill-mxirngaw-h17d8w": 1796981412720,
