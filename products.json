@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.9.0",
-  "updatedAt": "2026-12-11T09:39:03.121Z",
+  "updatedAt": "2026-12-11T09:39:19.407Z",
   "settings": {
     "theme": "light"
   },
@@ -5233,24 +5233,6 @@
         "createdAt": "2026-12-10T21:38:13.418Z",
         "updatedAt": "2026-12-10T21:38:13.418Z",
         "cashSplits": []
-      },
-      {
-        "date": "2026-12-11",
-        "amount": 20000,
-        "note": "",
-        "cashSplits": [
-          {
-            "personId": "person_salim",
-            "amount": 18000
-          },
-          {
-            "personId": "person_1795628700378",
-            "amount": 2000
-          }
-        ],
-        "id": "rev-mxisnds4-ig5khh",
-        "createdAt": "2026-12-11T09:38:58.565Z",
-        "updatedAt": "2026-12-11T09:38:58.565Z"
       }
     ],
     "settings": {
@@ -5263,18 +5245,18 @@
       {
         "id": "person_salim",
         "name": "Salim",
-        "balance": 29500,
+        "balance": 11500,
         "note": "",
         "createdAt": "2026-11-21T11:47:55.333Z",
-        "updatedAt": "2026-12-11T09:38:58.566Z"
+        "updatedAt": "2026-12-11T09:39:15.191Z"
       },
       {
         "name": "Hakima",
-        "balance": 2000,
+        "balance": 0,
         "note": "",
         "id": "person_1795628700378",
         "createdAt": "2026-11-25T17:45:00.379Z",
-        "updatedAt": "2026-12-11T09:38:58.566Z"
+        "updatedAt": "2026-12-11T09:39:15.191Z"
       }
     ],
     "transfers": [],
@@ -5303,6 +5285,7 @@
     "bills|bill-mxi2y8q6-tr31h2": 1796938787585,
     "bills|bill-mxi45mys-3s4aiz": 1796940847265,
     "bills|bill-mxirngaw-h17d8w": 1796981412720,
-    "bills|bill-mxisd5ak-t4er6u": 1796981532010
+    "bills|bill-mxisd5ak-t4er6u": 1796981532010,
+    "exp.revenues|rev-mxisnds4-ig5khh": 1796981955190
   }
 }
