@@ -48,8 +48,9 @@ function openPreview({ title, body, tone = 'photo' }) {
 /** Aperçu grand format d'un ticket/facture. */
 export function openReceiptPreview(bill) {
   const label = esc(bill?.name || bill?.supplier || 'Facture')
+  const displayPhoto = bill?.photoHQ || bill?.receipt || bill?.photo
   const body = `
-    <img class="preview-photo" src="${esc(bill.receipt || bill.photo)}" alt="Ticket d'achat - ${label}" decoding="async">
+    <img class="preview-photo" src="${esc(displayPhoto)}" alt="Ticket d'achat - ${label}" decoding="async">
     <div class="preview-caption">
       <strong class="preview-name">Ticket d'achat - ${label}</strong>
     </div>`

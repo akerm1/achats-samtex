@@ -116,12 +116,13 @@ function renderBillsCategoryCards(bills, settings) {
 function renderBillCardForExpenses(bill, settings) {
   const isPaid = bill.status === 'paid'
   const amount = bill.amount !== null && bill.amount > 0 ? formatMoney(bill.amount, settings.currency) : '—'
+  const displayPhoto = bill.photoHQ || bill.photo
   return `
     <article class="card ${isPaid ? 'card--bought' : ''}" data-id="${esc(bill.id)}">
       <div class="card-media">
         ${
-          bill.photo
-            ? `<img src="${esc(bill.photo)}" alt="" loading="lazy">`
+          displayPhoto
+            ? `<img src="${esc(displayPhoto)}" alt="" loading="lazy">`
             : '<div class="card-color is-empty" aria-hidden="true"></div>'
         }
       </div>

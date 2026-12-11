@@ -2,20 +2,23 @@
 /* Photos — compression côté navigateur (canvas, JPEG)                 */
 /* ------------------------------------------------------------------ */
 
-/* 720 px garde un ticket lisible et réduit d'un tiers le base64 publié à
-   chaque sauvegarde : c'est l'historique GitHub qui paie, pas l'écran. */
-const MAX_SIDE = 720
-const QUALITY = 0.72
+/* 500 px / 65 % : version « sync » publiée sur GitHub (poids minimal). */
+const SYNC_MAX_SIDE = 500
+const SYNC_QUALITY = 0.65
+
+/* 1200 px / 85 % : version « HQ » gardée en local (IndexedDB) pour affichage. */
+const HQ_MAX_SIDE = 1200
+const HQ_QUALITY = 0.85
 
 export function isImageFile(file) {
   return Boolean(file) && /^image\//.test(file.type || '')
 }
 
 /**
- * Redimensionne et compresse une image avant stockage.
+ * Redimensionne et compresse une image.
  * @returns {Promise<string>} data URL JPEG.
  */
-export function compressPhoto(file, maxSide = MAX_SIDE, quality = QUALITY) {
+export function compressPhoto(file, maxSide = SYNC_MAX_SIDE, quality = SYNC_QUALITY) {
   return new Promise((resolve, reject) => {
     if (!isImageFile(file)) {
       reject(new Error("Ce fichier n'est pas une image"))
@@ -47,6 +50,18 @@ export function compressPhoto(file, maxSide = MAX_SIDE, quality = QUALITY) {
     }
     reader.readAsDataURL(file)
   })
+}
+
+/**
+ * Crée deux versions : HQ (affichage local) + sync (GitHub).
+ * @returns {Promise<{hq: string, sync: string}>}
+ */
+export async function compressPhotoDual(file) {
+  const [hq, sync] = await Promise.all([
+    compressPhoto(file, HQ_MAX_SIDE, HQ_QUALITY),
+    compressPhoto(file, SYNC_MAX_SIDE, SYNC_QUALITY),
+  ])
+  return { hq, sync }
 }
 
 /** Taille approximative d'une data URL, formatée. */

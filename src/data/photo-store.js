@@ -143,6 +143,9 @@ export async function put(id, dataUrl, type = 'photo') {
     if (type === 'receipt') {
       if (dataUrl) existing.receipt = dataUrl
       else delete existing.receipt
+    } else if (type === 'receipt-hq') {
+      if (dataUrl) existing.receiptHq = dataUrl
+      else delete existing.receiptHq
     } else {
       if (dataUrl) existing.photo = dataUrl
       else delete existing.photo
@@ -173,15 +176,17 @@ export async function getAllWithReceipts() {
     const records = await transact('readonly', (store) => store.getAll())
     const map = new Map()
     const receiptMap = new Map()
+    const receiptHqMap = new Map()
     for (const record of records || []) {
       if (record?.id) {
         if (typeof record.photo === 'string') map.set(record.id, record.photo)
         if (typeof record.receipt === 'string') receiptMap.set(record.id, record.receipt)
+        if (typeof record.receiptHq === 'string') receiptHqMap.set(record.id, record.receiptHq)
       }
     }
-    return { photos: map, receipts: receiptMap }
+    return { photos: map, receipts: receiptMap, receiptsHq: receiptHqMap }
   } catch {
-    return { photos: new Map(), receipts: new Map() }
+    return { photos: new Map(), receipts: new Map(), receiptsHq: new Map() }
   }
 }
 

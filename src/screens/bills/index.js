@@ -186,13 +186,14 @@ function emptyState() {
 
 function renderBillCard(bill) {
   const amount = bill.hasAmount ? formatMoney(bill.amount) : '—'
+  const displayPhoto = bill.photoHQ || bill.photo
 
   return `
     <article class="card ${bill.isPaid ? 'card--bought' : ''}" data-id="${esc(bill.id)}">
       <div class="card-media">
         ${
-          bill.photo
-            ? `<img src="${esc(bill.photo)}" alt="" loading="lazy" data-action="preview-bill-photo" data-id="${esc(bill.id)}">`
+          displayPhoto
+            ? `<img src="${esc(displayPhoto)}" alt="" loading="lazy" data-action="preview-bill-photo" data-id="${esc(bill.id)}">`
             : '<div class="card-color is-empty" aria-hidden="true"></div>'
         }
       </div>
@@ -209,7 +210,7 @@ function renderBillCard(bill) {
               : `<button type="button" class="btn btn--ghost btn--sm" data-action="toggle-paid" data-id="${esc(bill.id)}">${icon('check', 13)} Payée</button>`
           }
           ${
-            bill.photo
+            displayPhoto
               ? `<button type="button" class="icon-btn icon-btn--plain" data-action="preview-bill-photo" data-id="${esc(bill.id)}" aria-label="Voir la facture" title="Voir la facture">${icon('image', 14)}</button>`
               : ''
           }

@@ -19,6 +19,7 @@ export function normalizeBill(raw = {}) {
     supplier: String(source.supplier ?? '').trim(),
     amount: amount !== null && amount > 0 ? round2(amount) : null,
     photo: typeof source.photo === 'string' ? source.photo : '',
+    photoHQ: typeof source.photoHQ === 'string' ? source.photoHQ : '',
     note: String(source.note ?? '').trim(),
     status: source.status === BILL_STATUS.PAID ? BILL_STATUS.PAID : BILL_STATUS.PENDING,
     paidAt: source.status === BILL_STATUS.PAID ? source.paidAt || createdAt : null,

@@ -474,7 +474,12 @@ async function attachBillPhotos(list) {
   const maps = await photoMaps()
   if (!maps) return list
   for (const bill of list) {
-    if (bill?.id && !bill.photo) bill.photo = maps.receipts.get(bill.id) || ''
+    if (bill?.id) {
+      // Sync version (low quality) - keep for GitHub sync
+      if (!bill.photo) bill.photo = maps.receipts.get(bill.id) || ''
+      // HQ version (high quality) - for display
+      bill.photoHQ = maps.receiptsHq?.get(bill.id) || bill.photoHQ || ''
+    }
   }
   return list
 }
@@ -548,7 +553,12 @@ async function writePhotos() {
     if (!data && !photosHydrated) return
     promises.push(photoStore.put(id, data || '', type))
   }
-  for (const bill of bills) put(bill?.id, bill?.photo, 'receipt')
+  for (const bill of bills) {
+    const hasPhoto = typeof bill?.photo === 'string' && bill.photo
+    put(bill?.id, bill?.photo, 'receipt')           // sync version (low quality)
+    // If photo is explicitly cleared, also clear HQ version
+    put(bill?.id, hasPhoto ? bill?.photoHQ : '', 'receipt-hq')  // HQ version (high quality)
+  }
   const results = promises.length ? await Promise.all(promises) : []
   /* Les images des factures disparues ne doivent pas rester pour toujours.
      Même règle que ci-dessus : sans lecture de la base, on ne purge rien —

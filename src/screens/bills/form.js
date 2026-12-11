@@ -2,12 +2,13 @@
 /* Formulaire Facture — ajout et modification (dialog natif)           */
 /* ------------------------------------------------------------------ */
 
-import { esc, toNumber } from '../../core/utils.js'
-import { compressPhoto, readableSize } from '../../core/photo.js'
+import { esc, toNumber, uid } from '../../core/utils.js'
+import { compressPhotoDual, readableSize } from '../../core/photo.js'
 import { icon } from '../../ui/icons.js'
 import { BILL_STATUS, knownBillSuppliers } from '../../data/bills-model.js'
 import { addBill, getBills, updateBill, isStorageFull } from '../../data/store.js'
 import { toast } from '../../core/feedback.js'
+import * as photoStore from '../../data/photo-store.js'
 
 let current = null
 
@@ -17,6 +18,8 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
   const suppliers = knownBillSuppliers(getBills())
 
   let photo = bill?.photo || ''
+  let photoHQ = bill?.photoHQ || ''
+  let photoTempId = null
   let busy = false
 
   const dialog = document.createElement('dialog')
@@ -102,8 +105,9 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
   }
 
   const paintPreview = () => {
-    preview.innerHTML = photo
-      ? `<img src="${photo}" alt="Aperçu">`
+    const displayPhoto = photoHQ || photo
+    preview.innerHTML = displayPhoto
+      ? `<img src="${displayPhoto}" alt="Aperçu">`
       : `<span class="placeholder">${icon('imagePlus', 24)}Ajouter une photo du ticket/facture</span>`
   }
 
@@ -133,9 +137,14 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
     submitButton.disabled = true
     setMessage('Préparation de la photo…')
     try {
-      photo = await compressPhoto(file)
+      const { hq, sync } = await compressPhotoDual(file)
+      photo = sync
+      photoHQ = hq
+      // Store HQ in IndexedDB with a temporary ID
+      photoTempId = uid('tmp')
+      await photoStore.put(photoTempId, hq, 'receipt')
       paintPreview()
-      setMessage(`Photo prête (${readableSize(photo)}).`, 'ok')
+      setMessage(`Photo prête (${readableSize(sync)} sync, ${readableSize(hq)} local).`, 'ok')
     } catch (error) {
       setMessage(error.message, 'error')
     } finally {
@@ -147,6 +156,11 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
   dialog.querySelectorAll('input[type="file"]').forEach((input) => input.addEventListener('change', handleFile))
   dialog.querySelector('[data-action="clear-photo"]')?.addEventListener('click', () => {
     photo = ''
+    photoHQ = ''
+    if (photoTempId) {
+      photoStore.remove([photoTempId])
+      photoTempId = null
+    }
     paintPreview()
     setMessage('')
   })
@@ -172,12 +186,19 @@ export function openBillForm(bill = null, { onSaved = null } = {}) {
       supplier,
       amount: amount !== null && amount > 0 ? amount : null,
       photo,
+      photoHQ,
       note,
       status,
     }
 
     try {
       const saved = editing ? updateBill(bill.id, payload) : addBill(payload)
+      // Move HQ photo from temp ID to actual bill ID
+      if (photoTempId && photoHQ && saved.id !== photoTempId) {
+        photoStore.remove([photoTempId])
+        photoStore.put(saved.id, photoHQ, 'receipt')
+        photoTempId = null
+      }
       toast(editing ? `Facture « ${saved.supplier} » mise à jour.` : `Facture « ${saved.supplier} » ajoutée.`, { type: 'ok' })
       onSaved?.(saved)
       close()
