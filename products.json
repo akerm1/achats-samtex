@@ -1,7 +1,7 @@
 {
   "version": 8,
   "client": "10.9.2",
-  "updatedAt": "2026-12-11T10:15:46.436Z",
+  "updatedAt": "2026-12-11T10:15:57.916Z",
   "settings": {
     "theme": "light"
   },
@@ -231,12 +231,12 @@
       "supplier": "nana m",
       "amount": 7000,
       "photo": "",
-      "note": "",
+      "note": "3 robes",
       "status": "paid",
       "id": "bill-mxisscwr-6i5960",
       "paidAt": "2026-12-11T09:42:50.715Z",
       "createdAt": "2026-12-11T09:42:50.715Z",
-      "updatedAt": "2026-12-11T10:15:34.170Z"
+      "updatedAt": "2026-12-11T10:15:54.137Z"
     }
   ],
   "expenses": {
