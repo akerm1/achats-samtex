@@ -132,10 +132,15 @@ async function repoReachable(config) {
 }
 
 /** Extrait le document complet et le SHA d'une réponse `contents` valide. */
-async function readContents(response) {
+async function readContents(response, config) {
   const data = await response.json()
   /* GitHub ne renvoie `content` que sous 1 Mo : au-delà, `content` est vide
-     et le document est pourtant valide. On le lit alors en brut. */
+     et le document est pourtant valide. On le lit alors en brut.
+     `download_url` est servi par le CDN de GitHub, qui peut rendre une version
+     vieille de plusieurs minutes : la fusion « relire avant d'écrire » partait
+     alors d'un document périmé et la publication effaçait les saisies des
+     autres appareils. On demande donc le fichier en brut à l'API (toujours à
+     jour, jeton compris), avec `download_url` en repli. */
   let text = ''
   if (data?.content) {
     try {
@@ -143,13 +148,27 @@ async function readContents(response) {
     } catch {
       return null
     }
-  } else if (data?.download_url) {
+  } else if (data?.download_url && config) {
     try {
-      const raw = await fetch(data.download_url, { cache: 'no-store' })
-      if (!raw.ok) return null
-      text = await raw.text()
+      const fresh = await fetch(`${contentsUrl(config)}?ref=${encodeURIComponent(config.branch)}`, {
+        headers: { ...apiHeaders(config), Accept: 'application/vnd.github.raw' },
+        cache: 'no-store',
+      })
+      text = fresh.ok ? await fresh.text() : ''
     } catch {
-      return null
+      text = ''
+    }
+    if (!text) {
+      try {
+        /* Repli : l'URL brute contourne le cache de l'API via son empreinte. */
+        const raw = await fetch(`${data.download_url}?v=${encodeURIComponent(data.sha || '')}`, {
+          cache: 'no-store',
+        })
+        if (!raw.ok) return null
+        text = await raw.text()
+      } catch {
+        return null
+      }
     }
   }
   let parsed = null
@@ -231,7 +250,7 @@ export async function fetchRemoteList(config) {
       () => null,
     )
     if (anonymous?.ok) {
-      const contents = await readContents(anonymous)
+      const contents = await readContents(anonymous, { ...config, tokenRejected: true })
       if (contents) return { ...contents, ok: true, status: 'ok', readOnly: true, tokenRejected: true }
     }
   }
@@ -259,7 +278,7 @@ export async function fetchRemoteList(config) {
     }
   }
 
-  const contents = await readContents(response)
+  const contents = await readContents(response, config)
   if (!contents) {
     return { ok: false, list: null, sha: null, status: 'error', message: 'products.json illisible' }
   }
