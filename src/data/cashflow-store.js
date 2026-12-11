@@ -107,6 +107,28 @@ export function updatePerson(id, changes = {}) {
   return next
 }
 
+/**
+ * Crédit externe : un montant reçu par une personne, hors transfert entre
+ * deux personnes. `person.balance` est la source de vérité (voir le modèle) :
+ * on l'augmente ici, sans créer de transfert à rejouer ensuite.
+ */
+export function creditPerson(id, amount) {
+  const person = findPerson(id)
+  const value = round2(amount)
+  if (!person || !Number.isFinite(value) || value <= 0) return null
+
+  person.balance = round2((person.balance || 0) + value)
+  person.updatedAt = new Date().toISOString()
+  state = {
+    ...state,
+    persons: state.persons.map((p) => (p.id === id ? person : p)),
+  }
+  persist()
+  emit()
+  toast(`${value} ${state.settings.currency} ajoutés à ${person.name}.`, { type: 'ok' })
+  return person
+}
+
 export function deletePerson(id) {
   const index = state.persons.findIndex(p => p.id === id)
   if (index < 0) return null

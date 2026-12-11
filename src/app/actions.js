@@ -31,7 +31,7 @@ import {
 import { getCashFlow, addPerson, updatePerson, deletePerson, addTransfer, updateTransfer, deleteTransfer } from '../data/cashflow-store.js'
 import { openBillForm } from '../screens/bills/form.js'
 import { openReceiptPreview } from '../ui/preview.js'
-import { openPersonForm, openTransferForm } from '../screens/cashflow/index.js'
+import { openCreditForm, openPersonForm, openTransferForm } from '../screens/cashflow/index.js'
 import {
   canPromptInstall,
   dismissExportNotice,
@@ -149,7 +149,10 @@ export const ACTIONS = {
   },
   /* CashFlow */
   'open-person-form': () => openPersonForm(),
-  'open-transfer-form': () => openTransferForm(),
+  /* `[data-person-id]` vient de la carte « Transférer » : l'expéditeur est
+     déjà choisi, le destinataire est suggéré par l'écran. */
+  'open-transfer-form': (node) => openTransferForm(null, { fromId: node?.dataset?.personId || '' }),
+  'credit-person': (node) => openCreditForm(node?.dataset?.id),
 
   /* Une case de catégorie de l'écran : la dépense s'ouvre déjà catégorisée. */
   'quick-expense': (node) => {

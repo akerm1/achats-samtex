@@ -73,14 +73,21 @@ export function confirmAction({
   }
   return new Promise((resolve) => {
     const dialog = document.createElement('dialog')
-    dialog.className = 'dialog dialog--sm'
+    dialog.className = 'dialog dialog--sm dialog--confirm'
     dialog.innerHTML = `
       <form method="dialog">
-        <div class="dialog-body u-stack">
-          <h2>${esc(title)}</h2>
-          <p class="u-muted" style="font-size:13px;line-height:1.55">${esc(message)}</p>
+        <div class="dialog-sheet-head">
+          <div class="dialog-sheet-icon">${icon(danger ? 'trash' : 'alert', 20)}</div>
+          <div class="dialog-sheet-text">
+            <h2>${esc(title)}</h2>
+            <p class="dialog-sheet-sub">${danger ? 'Cette action est définitive' : 'Confirmez votre choix'}</p>
+          </div>
+          <button type="button" class="icon-btn icon-btn--plain" data-cancel aria-label="Fermer">${icon('x', 14)}</button>
         </div>
-        <div class="dialog-foot">
+        <div class="dialog-body dialog-sheet-body">
+          <p class="u-muted">${esc(message)}</p>
+        </div>
+        <div class="dialog-foot dialog-sheet-foot">
           <button type="button" class="btn btn--ghost" data-cancel>${esc(cancelLabel)}</button>
           <button type="submit" class="btn ${danger ? 'btn--danger' : 'btn--primary'}" data-confirm value="confirm">
             ${esc(confirmLabel)}
@@ -98,7 +105,9 @@ export function confirmAction({
 
     /* Toute fermeture non décidée (programmation, soumission implicite…) vaut « non ». */
     dialog.addEventListener('close', () => close(false))
-    dialog.querySelector('[data-cancel]')?.addEventListener('click', () => close(false))
+    dialog.querySelectorAll('[data-cancel]').forEach((button) => {
+      button.addEventListener('click', () => close(false))
+    })
     dialog.querySelector('[data-confirm]')?.addEventListener('click', () => close(true))
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault()

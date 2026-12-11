@@ -1043,3 +1043,128 @@
     padding: 0 12px;
   }
 }
+
+/* ================================================================== */
+/* 8. Densité et contraste                                              */
+/* ================================================================== */
+
+/* `views.css` définit `.stat` après `layout.css` et écrase le dégradé de
+   `.stat--accent` : le carné « Restant » paraissait effacé. Dernière
+   couche, donc dernière décision. */
+.stat--accent {
+  background: var(--accent-grad);
+  border-color: transparent;
+  box-shadow: var(--shadow-accent);
+}
+
+.stat--accent .stat-label {
+  color: color-mix(in srgb, var(--ink-on-accent) 78%, transparent);
+}
+
+.stat--accent .stat-value {
+  color: var(--ink-on-accent);
+}
+
+/* Aucune étiquette lisible en dessous de 11 px. */
+.kpi-label,
+.stat-label,
+.date-filter-col label {
+  font-size: var(--text-caption);
+}
+
+.expense-tab {
+  font-size: var(--text-xs);
+}
+
+.screen-title,
+.empty-copy strong {
+  letter-spacing: -0.035em;
+}
+
+@media (min-width: 900px) {
+  /* Un bandeau est une information, pas une bannière : une ligne. */
+  .banner {
+    min-height: 40px;
+    padding: 7px 12px;
+  }
+
+  .banner-mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* Recherche et filtres tiennent sur une ligne ; les catégories
+     défilent au lieu de casser la carte en trois étages. */
+  .filterbar {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .filterbar-search {
+    flex: 0 1 260px;
+    min-width: 0;
+  }
+
+  .filterbar-tabs {
+    flex: 1 1 0;
+    min-width: 0;
+    mask-image: linear-gradient(90deg, #000 0 95%, transparent);
+  }
+
+  /* Le titre et ses chiffres se lisent sur la même ligne. */
+  .screen-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+  }
+}
+
+/* Assez large pour que les filtres vivent à gauche sans serrer la liste. */
+@media (min-width: 1120px) {
+  .view--expenses:has(> .filterbar) {
+    display: grid;
+    grid-template-columns: 228px minmax(0, 1fr);
+    gap: 14px 18px;
+  }
+
+  .view--expenses > .screen-head,
+  .view--expenses > .expenses-tabs {
+    grid-column: 1 / -1;
+  }
+
+  .view--expenses > .filterbar {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+    align-self: start;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* En colonne, `flex: 0 1 260px` ferait de la recherche un bloc de 260 px
+     de haut et les onglets grandiraient pour remplir la carte. */
+  .view--expenses > .filterbar .filterbar-search,
+  .view--expenses > .filterbar .filterbar-tabs {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .view--expenses > .filterbar .filterbar-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+    mask-image: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .view--expenses > .section-controls {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .view--expenses > .list-results {
+    grid-column: 2;
+    grid-row: 4;
+  }
+}

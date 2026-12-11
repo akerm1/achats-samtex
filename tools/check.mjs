@@ -243,7 +243,7 @@ async function diskChecks() {
   /* Les bancs du navigateur sont du JavaScript Living dans du HTML : rien ne
      les vérifie, et une simple accolade en trop les laisse muets jusqu'à
      l'expiration du délai. On les analyse donc ici, avant le navigateur. */
-  for (const page of ['bills.html', 'expenses.html', 'export-check.html']) {
+  for (const page of ['bills.html', 'expenses.html', 'export-check.html', 'cashflow.html']) {
     const file = path.join(ROOT, 'tools', page)
     if (!fs.existsSync(file)) continue
     const html = fs.readFileSync(file, 'utf8')
@@ -446,6 +446,11 @@ if (ONLY === 'bills') {
   const answered = await browserChecks('export-check.html', 'export tableur')
   if (!answered) {
     console.log(red("\nImpossible de vérifier l'export."))
+  }
+} else if (ONLY === 'cashflow') {
+  const answered = await browserChecks('cashflow.html', 'caisse')
+  if (!answered) {
+    console.log(red("\nImpossible de vérifier la caisse."))
   }
 } else {
   const answered = await browserChecks()

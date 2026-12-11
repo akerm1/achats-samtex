@@ -6,7 +6,7 @@
 /* de nouvelles personnes.                                               */
 /* ------------------------------------------------------------------ */
 
-import { esc, formatMoney, toNumber } from '../../core/utils.js'
+import { esc, formatMoney, round2, toNumber } from '../../core/utils.js'
 import { icon } from '../../ui/icons.js'
 import { CARD_LIST_LAYOUTS, toolbarHtml } from '../../ui/toolbar.js'
 import { closeDialog, loadingBlock } from '../../ui/dialog.js'
@@ -105,7 +105,10 @@ function actions() {
   return `
     <div class="section-actions">
       <button type="button" class="btn btn--primary btn--sm" data-action="open-person-form">${icon('user', 14)} Ajouter une personne</button>
-      <button type="button" class="btn btn--secondary btn--sm" data-action="open-transfer-form">${icon('send', 14)} Transfert</button>
+      <button type="button" class="btn btn--ghost btn--sm" data-action="toggle-transfers"
+              aria-pressed="${showTransfers ? 'true' : 'false'}">
+        ${icon('send', 14)} ${showTransfers ? "Masquer l'historique" : 'Historique'}
+      </button>
     </div>`
 }
 
@@ -126,8 +129,10 @@ function renderPersonCard(person, balances, settings) {
         </div>
         ${person.note ? `<p class="card-note">${icon('messageSquare', 12)} ${esc(person.note)}</p>` : ''}
         <div class="card-actions">
-          <button type="button" class="btn btn--secondary btn--sm" data-action="edit-person-balance" data-id="${esc(person.id)}">${icon('edit', 13)} Modifier solde</button>
-          <button type="button" class="icon-btn icon-btn--plain" data-action="delete-person" data-id="${esc(person.id)}" aria-label="Supprimer" title="Supprimer">${icon('trash', 14)}</button>
+          <button type="button" class="btn btn--secondary btn--sm" data-action="open-transfer-form" data-person-id="${esc(person.id)}">${icon('send', 13)} Transférer</button>
+          <button type="button" class="icon-btn icon-btn--plain" data-action="credit-person" data-id="${esc(person.id)}" aria-label="Ajouter un montant reçu" title="Ajouter un montant reçu">${icon('plus', 14)}</button>
+          <button type="button" class="icon-btn icon-btn--plain" data-action="edit-person-balance" data-id="${esc(person.id)}" aria-label="Modifier le solde" title="Modifier le solde">${icon('edit', 13)}</button>
+          <button type="button" class="icon-btn icon-btn--plain is-danger" data-action="delete-person" data-id="${esc(person.id)}" aria-label="Supprimer" title="Supprimer">${icon('trash', 14)}</button>
         </div>
       </div>
     </article>`
@@ -254,9 +259,16 @@ export function openPersonForm(person = null) {
   dialog.className = 'dialog dialog--form'
   dialog.innerHTML = `
     <form method="dialog" id="person-form">
-      <div class="dialog-body u-stack">
-        <h2>${icon('user', 18)} ${esc(title)}</h2>
-        
+      <div class="dialog-sheet-head">
+        <div class="dialog-sheet-icon">${icon('user', 20)}</div>
+        <div class="dialog-sheet-text">
+          <h2>${esc(title)}</h2>
+          <p class="dialog-sheet-sub">${isEdit ? 'Mettre à jour la fiche et le solde' : 'Collaborateur, partenaire ou proche'}</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Fermer">${icon('x', 14)}</button>
+      </div>
+
+      <div class="dialog-body dialog-sheet-body">
         <div class="field">
           <label for="person-name">Nom</label>
           <input id="person-name" type="text" required placeholder="Ex: Moh, Salim, Hakima" 
@@ -265,8 +277,11 @@ export function openPersonForm(person = null) {
         
         <div class="field">
           <label for="person-balance">Solde initial</label>
-          <input id="person-balance" type="number" inputmode="decimal" 
-                 placeholder="0" value="${esc(initialBalance)}">
+          <div class="transfer-amount-field">
+            <input id="person-balance" type="number" inputmode="decimal" 
+                   placeholder="0" value="${esc(initialBalance)}">
+            <span class="transfer-currency">${esc(settings.currency)}</span>
+          </div>
           <p class="field-hint">Solde en ${settings.currency}. Positive = argent reçu, négative = argent envoyé.</p>
         </div>
         
@@ -276,7 +291,7 @@ export function openPersonForm(person = null) {
         </div>
       </div>
       
-      <div class="dialog-foot">
+      <div class="dialog-foot dialog-sheet-foot">
         <button type="button" class="btn btn--ghost" data-close>${icon('x', 13)} Annuler</button>
         <button type="submit" class="btn btn--primary">${icon('save', 13)} ${isEdit ? 'Enregistrer' : 'Ajouter'}</button>
       </div>
@@ -284,7 +299,11 @@ export function openPersonForm(person = null) {
   `
   
   dialog.addEventListener('close', () => dialog.remove())
-  
+  /* Le clic sur le voile (hors de la feuille) ferme aussi le dialogue. */
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) closeDialog(dialog)
+  })
+
   const form = dialog.querySelector('#person-form')
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
@@ -312,7 +331,7 @@ export function openPersonForm(person = null) {
     }
   })
   
-  form.querySelector('[data-close]')?.addEventListener('click', () => closeDialog(dialog))
+  form.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeDialog(dialog)))
   document.body.appendChild(dialog)
   dialog.showModal()
   form.querySelector('#person-name')?.focus()
@@ -322,40 +341,59 @@ export function openPersonForm(person = null) {
 /* Dialog - Transfer Form                                             */
 /* ------------------------------------------------------------------ */
 
-export function openTransferForm(transfer = null) {
+export function openTransferForm(transfer = null, { fromId = '' } = {}) {
   const { persons, transfers, settings } = cashflowStore.getCashFlow()
   const isEdit = Boolean(transfer)
   const title = isEdit ? 'Modifier le transfert' : 'Nouveau transfert'
-  
-  // Calculate current balances to show available amounts
+
+  /* Les soldes sont déjà tenus à jour par le store : on ne rejoue pas les
+     transferts ici (voir cashflow-model). */
   const balances = cashflowModel.calculatePersonBalances(persons, transfers)
-  
-  const initialFrom = transfer?.from || (persons[0]?.id || '')
-  const initialTo = transfer?.to || (persons[1]?.id || persons[0]?.id || '')
+  const balanceOf = (id) => balances.find(b => b.id === id)?.currentBalance || 0
+
+  const personOptions = persons
+    .map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${formatMoney(balanceOf(p.id), settings.currency)})</option>`)
+    .join('')
+
+  /* Suggestion : le dernier destinataire utilisé par cet expéditeur. L'où
+     vient de l'historique déjà synchronisé — aucun état à persister. À défaut,
+     la personne la plus découvert, puis la première de la liste. */
+  const suggestTo = (from) => {
+    const others = persons.filter(p => p.id !== from)
+    const last = [...transfers]
+      .filter(t => t.from === from && others.some(p => p.id === t.to))
+      .sort((a, b) => `${b.createdAt || ''}${b.date || ''}`.localeCompare(`${a.createdAt || ''}${a.date || ''}`))[0]
+    if (last) return last.to
+    return [...others].sort((a, b) => balanceOf(a.id) - balanceOf(b.id))[0]?.id || ''
+  }
+
+  const toOptions = (selected, from) => persons
+    .filter(p => p.id !== from)
+    .map(p => `<option value="${esc(p.id)}" ${p.id === selected ? 'selected' : ''}>${esc(p.name)} (${formatMoney(balanceOf(p.id), settings.currency)})</option>`)
+    .join('')
+
+  const initialFrom = transfer?.from || fromId || persons[0]?.id || ''
+  const initialTo = transfer?.to || (initialFrom ? suggestTo(initialFrom) : '')
   const initialAmount = transfer?.amount !== undefined ? transfer.amount : ''
   const initialDate = transfer?.date || new Date().toISOString().slice(0, 10)
   const initialNote = transfer?.note || ''
-  
-  const personOptions = persons
-    .map(p => {
-      const bal = balances.find(b => b.id === p.id)?.currentBalance || p.balance || 0
-      return `<option value="${esc(p.id)}">${esc(p.name)} (${formatMoney(bal, settings.currency)})</option>`
-    })
-    .join('')
-  
+  /* En modification, l'ancien montant est déjà dans le solde : « Tout » doit
+     pouvoir le remettre en jeu sans proposer moins que le disponible réel. */
+  const availableFor = (id) => round2(balanceOf(id) + (isEdit && transfer.from === id ? transfer.amount || 0 : 0))
+
   const dialog = document.createElement('dialog')
   dialog.className = 'dialog dialog--transfer'
   dialog.innerHTML = `
     <form method="dialog" id="transfer-form">
-      <div class="transfer-dialog-head">
-        <div class="transfer-dialog-icon">${icon('send', 20)}</div>
-        <div>
+      <div class="dialog-sheet-head">
+        <div class="dialog-sheet-icon">${icon('send', 20)}</div>
+        <div class="dialog-sheet-text">
           <h2>${esc(title)}</h2>
-          <p class="transfer-dialog-sub">Transfert d'argent entre collaborateurs</p>
+          <p class="dialog-sheet-sub">Transfert d'argent entre collaborateurs</p>
         </div>
         <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Fermer">${icon('x', 14)}</button>
       </div>
-      <div class="dialog-body u-stack transfer-dialog-body">
+      <div class="dialog-body dialog-sheet-body">
         <div class="transfer-route">
           <div class="field transfer-field">
             <label for="transfer-from">De</label>
@@ -367,19 +405,21 @@ export function openTransferForm(transfer = null) {
           <div class="transfer-arrow">${icon('chevronRight', 18)}</div>
           <div class="field transfer-field">
             <label for="transfer-to">Vers</label>
-            <select id="transfer-to" required>
-              <option value="">Sélectionner le destinataire</option>
-            </select>
+            <select id="transfer-to" required>${toOptions(initialTo, initialFrom)}</select>
           </div>
         </div>
         <div class="field">
           <label for="transfer-amount">Montant</label>
           <div class="transfer-amount-wrap">
-            <input id="transfer-amount" type="number" inputmode="decimal" required
-                   placeholder="0,00" value="${esc(initialAmount)}">
-            <span class="transfer-currency">${esc(settings.currency)}</span>
+            <div class="transfer-amount-field">
+              <input id="transfer-amount" type="number" inputmode="decimal" min="0" required
+                     placeholder="0" value="${esc(initialAmount)}">
+              <span class="transfer-currency">${esc(settings.currency)}</span>
+            </div>
+            <button type="button" class="transfer-full-btn" data-full-amount
+                    title="Envoyer tout le solde disponible">Tout</button>
           </div>
-          <p class="field-hint">Montant en ${settings.currency}</p>
+          <p class="field-hint" data-available>Disponible : ${formatMoney(availableFor(initialFrom), settings.currency)}</p>
         </div>
         <div class="field">
           <label for="transfer-date">Date</label>
@@ -390,7 +430,7 @@ export function openTransferForm(transfer = null) {
           <textarea id="transfer-note" rows="2" placeholder="Motif du transfert...">${esc(initialNote)}</textarea>
         </div>
       </div>
-      <div class="dialog-foot transfer-dialog-foot">
+      <div class="dialog-foot dialog-sheet-foot">
         <button type="button" class="btn btn--ghost" data-close>${icon('x', 13)} Annuler</button>
         ${isEdit ? `<button type="button" class="btn btn--danger btn--sm" data-action="delete-transfer" data-id="${esc(transfer.id)}">${icon('trash', 13)} Supprimer</button>` : ''}
         <button type="submit" class="btn btn--primary">${icon('save', 13)} ${isEdit ? 'Enregistrer' : 'Envoyer'}</button>
@@ -398,17 +438,30 @@ export function openTransferForm(transfer = null) {
     </form>
   `
   dialog.addEventListener('close', () => dialog.remove())
-  
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) closeDialog(dialog)
+  })
+
   const form = dialog.querySelector('#transfer-form')
-  
-  // Prevent selecting same person for from and to
-  form.querySelector('#transfer-from')?.addEventListener('change', () => {
-    const toSelect = form.querySelector('#transfer-to')
-    const fromValue = form.querySelector('#transfer-from').value
-    const options = toSelect.querySelectorAll('option')
-    options.forEach(opt => {
-      opt.disabled = opt.value === fromValue
-    })
+  const fromSelect = form.querySelector('#transfer-from')
+  const toSelect = form.querySelector('#transfer-to')
+  const amountInput = form.querySelector('#transfer-amount')
+  const availableHint = form.querySelector('[data-available]')
+  fromSelect.value = initialFrom
+
+  /* L'expéditeur change : on reconstruit la liste des destinataires sans lui,
+     en gardant le choix courant s'il reste valide. */
+  fromSelect.addEventListener('change', () => {
+    const from = fromSelect.value
+    const previous = toSelect.value
+    const keep = persons.some(p => p.id === previous && p.id !== from) ? previous : ''
+    toSelect.innerHTML = toOptions(keep, from)
+    toSelect.value = keep
+    availableHint.textContent = `Disponible : ${formatMoney(availableFor(from), settings.currency)}`
+  })
+
+  form.querySelector('[data-full-amount]')?.addEventListener('click', () => {
+    amountInput.value = String(availableFor(fromSelect.value))
   })
   
   form.addEventListener('submit', async (event) => {
@@ -447,7 +500,7 @@ export function openTransferForm(transfer = null) {
     }
   })
   
-  form.querySelector('[data-close]')?.addEventListener('click', () => closeDialog(dialog))
+  form.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeDialog(dialog)))
   
   form.querySelector('[data-action="delete-transfer"]')?.addEventListener('click', async () => {
     const confirmed = await confirmAction({
@@ -465,20 +518,73 @@ export function openTransferForm(transfer = null) {
   
   document.body.appendChild(dialog)
   dialog.showModal()
-  form.querySelector('#transfer-from')?.focus()
-  
-  // Set up same-person prevention for edit mode
-  const fromSelect = form.querySelector('#transfer-from')
-  const toSelect = form.querySelector('#transfer-to')
-  if (fromSelect && transfer) {
-    fromSelect.value = transfer.from
-    // Disable the selected "from" option in "to" dropdown
-    if (toSelect) {
-      toSelect.value = transfer.to
-      const fromOption = toSelect.querySelector(`option[value="${transfer.from}"]`)
-      if (fromOption) fromOption.disabled = true
+  /* Expéditeur déjà choisi depuis une carte : on va droit au montant. */
+  const focusTarget = initialFrom ? amountInput : fromSelect
+  focusTarget?.focus()
+}
+
+/* ------------------------------------------------------------------ */
+/* Dialog - Montant reçu (crédit du solde d'une personne)              */
+/* ------------------------------------------------------------------ */
+
+export function openCreditForm(id) {
+  const { persons, transfers, settings } = cashflowStore.getCashFlow()
+  const person = persons.find(p => p.id === id)
+  if (!person) return
+  const balance = cashflowModel.calculatePersonBalances(persons, transfers).find(b => b.id === id)?.currentBalance || 0
+
+  const dialog = document.createElement('dialog')
+  dialog.className = 'dialog dialog--credit'
+  dialog.innerHTML = `
+    <form method="dialog" id="credit-form">
+      <div class="dialog-sheet-head">
+        <div class="dialog-sheet-icon">${icon('plus', 20)}</div>
+        <div class="dialog-sheet-text">
+          <h2>Montant reçu</h2>
+          <p class="dialog-sheet-sub">Pour ${esc(person.name)} · solde ${formatMoney(balance, settings.currency)}</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Fermer">${icon('x', 14)}</button>
+      </div>
+
+      <div class="dialog-body dialog-sheet-body">
+        <p class="screen-note">Ajoutez à son solde l'argent reçu par <strong>${esc(person.name)}</strong>.</p>
+        <div class="field">
+          <label for="credit-amount">Montant</label>
+          <div class="transfer-amount-field">
+            <input id="credit-amount" type="number" inputmode="decimal" min="0" required placeholder="0">
+            <span class="transfer-currency">${esc(settings.currency)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-foot dialog-sheet-foot">
+        <button type="button" class="btn btn--ghost" data-close>${icon('x', 13)} Annuler</button>
+        <button type="submit" class="btn btn--primary">${icon('plus', 13)} Ajouter</button>
+      </div>
+    </form>
+  `
+
+  dialog.addEventListener('close', () => dialog.remove())
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) closeDialog(dialog)
+  })
+
+  const form = dialog.querySelector('#credit-form')
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const amount = toNumber(form.querySelector('#credit-amount').value)
+    if (!(amount > 0)) {
+      toast('Le montant doit être supérieur à zéro.', { type: 'error' })
+      return
     }
-  }
+    cashflowStore.creditPerson(id, amount)
+    closeDialog(dialog)
+  })
+  form.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeDialog(dialog)))
+
+  document.body.appendChild(dialog)
+  dialog.showModal()
+  form.querySelector('#credit-amount')?.focus()
 }
 
 /* ------------------------------------------------------------------ */
@@ -508,10 +614,16 @@ function paint() {
 function bindActions() {
   if (!host) return
   
-  host.querySelectorAll('[data-action="open-person-form"]').forEach(btn => {
-    btn.addEventListener('click', () => openPersonForm())
+  /* `open-person-form` et `open-transfer-form` sont déjà gérés par la table
+     globale ACTIONS : les rebrancher ici ouvrirait deux dialogues par clic. */
+
+  host.querySelectorAll('[data-action="toggle-transfers"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      showTransfers = !showTransfers
+      paint()
+    })
   })
-  
+
   host.querySelectorAll('[data-action="edit-person-balance"]').forEach(btn => {
     btn.addEventListener('click', (event) => {
       const id = btn.dataset.id
@@ -550,10 +662,6 @@ function bindActions() {
     })
   })
   
-  host.querySelectorAll('[data-action="open-transfer-form"]').forEach(btn => {
-    btn.addEventListener('click', () => openTransferForm())
-  })
-  
   host.querySelectorAll('[data-action="edit-transfer"]').forEach(btn => {
     btn.addEventListener('click', (event) => {
       const id = btn.dataset.id
@@ -578,10 +686,10 @@ function bindActions() {
     })
   })
   
-  // Layout selector
-  host.querySelectorAll('[data-layout-choice]').forEach(btn => {
+  // Layout selector (the toolbar emits `set-cashflow-layout` + `data-value`)
+  host.querySelectorAll('[data-action="set-cashflow-layout"]').forEach(btn => {
     btn.addEventListener('click', () => {
-      layout = btn.dataset.layoutChoice
+      layout = btn.dataset.value
       paint()
     })
   })

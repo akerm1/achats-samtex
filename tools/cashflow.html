@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Banc de bout en bout — caisse</title>
+<!--
+  Banc de la Caisse, dans une PASSE À PART (`node tools/check.mjs --only cashflow`).
+
+  Ce qu'il défend :
+    1. les transferts démarrent depuis la carte de la personne, pas depuis un
+       bouton fixe, et l'expéditeur est déjà sélectionné ;
+    2. le destinataire est suggéré (dernier destinataire utilisé par cet
+       expéditeur) et la liste « Vers » contient bien les autres personnes ;
+    3. « Tout » remplit le solde disponible ;
+    4. le crédit « + » augmente le solde sans créer de transfert ;
+    5. la feuille se ferme par Annuler et par clic hors de la feuille.
+-->
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  #stage { position: fixed; left: -20000px; top: 0; width: 1200px; }
+  .ok { color: #17803d; }
+  .non { color: #b91c1c; font-weight: 600; }
+</style>
+<link rel="stylesheet" href="/src/styles/tokens.css">
+<link rel="stylesheet" href="/src/styles/base.css">
+<link rel="stylesheet" href="/src/styles/layout.css">
+<link rel="stylesheet" href="/src/styles/components.css">
+<link rel="stylesheet" href="/src/styles/views.css">
+<link rel="stylesheet" href="/src/styles/atelier10.css">
+</head>
+<body>
+<div id="log">Lancement du banc…</div>
+<div id="stage"></div>
+
+<script>
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      if (window.__cashflowDone) return
+      fetch('/__check/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          theme: 'light',
+          fatal: { message: 'le banc de la caisse n’a rien renvoyé', stack: '' },
+          results: [],
+        }),
+      }).catch(() => undefined)
+    }, 60_000)
+  })
+  window.addEventListener('error', (e) => {
+    fetch('/__check/log', { method: 'POST', body: `ERREUR PAGE : ${e.message} @ ${e.filename}:${e.lineno}` }).catch(() => undefined)
+  })
+</script>
+
+<script type="module">
+const KEY_CASH = 'purchase-gros-cashflow-v1'
+const REPORT_URL = '/__check/report'
+const results = []
+const errors = []
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const log = (message) => fetch('/__check/log', { method: 'POST', body: String(message) }).catch(() => undefined)
+const check = (name, pass, detail = '') => {
+  results.push({ name, pass: !!pass, detail: detail ? String(detail) : '' })
+  document.getElementById('log').insertAdjacentHTML('beforeend', `<p class="${pass ? 'ok' : 'non'}">${pass ? 'ok' : 'NON'} — ${name}${detail ? ` (${detail})` : ''}</p>`)
+}
+
+localStorage.removeItem('purchase-gros-github-v1')
+localStorage.setItem('purchase-gros-github-optout-v1', 'true')
+localStorage.setItem(KEY_CASH, JSON.stringify({
+  persons: [
+    { id: 'p1', name: 'Moh', balance: 100 },
+    { id: 'p2', name: 'Salim', balance: 50 },
+    { id: 'p3', name: 'Hakima', balance: 20 },
+  ],
+  transfers: [
+    { id: 't-old', from: 'p2', to: 'p3', amount: 5, date: '2026-12-01', createdAt: '2026-12-01T09:00:00Z' },
+    { id: 't-last', from: 'p2', to: 'p1', amount: 7, date: '2026-12-05', createdAt: '2026-12-05T09:00:00Z' },
+  ],
+  settings: { currency: 'DZD' },
+}))
+
+window.addEventListener('error', (e) => errors.push(String(e.message)))
+window.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)))
+
+try {
+  const { initActions } = await import('/src/app/actions.js')
+  const store = await import('/src/data/cashflow-store.js')
+  const { cashflowView } = await import('/src/screens/cashflow/index.js')
+  initActions()
+  const stage = document.getElementById('stage')
+  cashflowView.mount(stage)
+
+  const saved = () => store.getCashFlow()
+  const balance = (id) => saved().persons.find(p => p.id === id)?.balance
+  const dialog = () => document.querySelector('dialog[open]')
+
+  check('cartes : chaque personne porte Transférer et +',
+    stage.querySelectorAll('.person-card [data-action="open-transfer-form"][data-person-id]').length === 3 &&
+    stage.querySelectorAll('.person-card [data-action="credit-person"]').length === 3)
+
+  check(' Historique : les transferts sont masqués au départ',
+    !stage.querySelector('.transfer-card'))
+  stage.querySelector('[data-action="toggle-transfers"]')?.click()
+  check(' Historique : le bouton affiche les transferts',
+    stage.querySelectorAll('.transfer-card').length === 2)
+
+  /* Transféré depuis la carte de Salim (p2). */
+  stage.querySelector('[data-action="toggle-transfers"]')?.click()
+  stage.querySelector('.person-card[data-id="p2"] [data-action="open-transfer-form"]')?.click()
+  await sleep(30)
+  let form = dialog()?.querySelector('#transfer-form')
+  check('dialogue : un seul formulaire s’ouvre', Boolean(form) && document.querySelectorAll('dialog[open]').length === 1)
+  check('dialogue : l’expéditeur est la carte cliquée',
+    form?.querySelector('#transfer-from')?.value === 'p2',
+    form?.querySelector('#transfer-from')?.value)
+
+  const to = form?.querySelector('#transfer-to')
+  check('dialogue : la liste « Vers » contient les autres personnes',
+    Boolean(to) && to.options.length === 2 && [...to.options].some(o => o.value === 'p1') && [...to.options].some(o => o.value === 'p3'),
+    to ? `${to.options.length} option(s)` : 'aucune liste')
+
+  /* Le dessin, pas seulement le comportement : si ces règles ne s'appliquent
+     pas, la feuille est « restylée » dans le vide. */
+  const sheet = dialog()
+  const head = sheet?.querySelector('.dialog-sheet-head')
+  const iconTile = sheet?.querySelector('.dialog-sheet-icon')
+  const amountInput = form?.querySelector('#transfer-amount')
+  check('style : l’en-tête est en ligne (flex)',
+    head && getComputedStyle(head).display === 'flex',
+    head ? getComputedStyle(head).display : 'absent')
+  check('style : la pastille d’icône est un carré accentué',
+    iconTile && Math.round(parseFloat(getComputedStyle(iconTile).width)) === 44 &&
+      getComputedStyle(iconTile).backgroundColor !== 'rgba(0, 0, 0, 0)',
+    iconTile ? `${getComputedStyle(iconTile).width} / ${getComputedStyle(iconTile).backgroundColor}` : 'absente')
+  check('style : le montant est en gros chiffres',
+    amountInput && parseFloat(getComputedStyle(amountInput).fontSize) >= 20,
+    amountInput ? getComputedStyle(amountInput).fontSize : 'absent')
+  check('style : la feuille a sa largeur moderne (540 px)',
+    sheet && Math.abs(parseFloat(getComputedStyle(sheet).width) - 540) <= 2,
+    sheet ? getComputedStyle(sheet).width : 'absente')
+
+  check('dialogue : le dernier destinataire de Salim est suggéré', to?.value === 'p1', to?.value)
+
+  form.querySelector('[data-full-amount]')?.click()
+  check('dialogue : « Tout » remplit le solde disponible',
+    Number(form.querySelector('#transfer-amount').value) === 50,
+    form.querySelector('#transfer-amount').value)
+
+  /* Changer d'expéditeur reconstruit la liste sans lui. */
+  const from = form.querySelector('#transfer-from')
+  from.value = 'p3'
+  from.dispatchEvent(new Event('change', { bubbles: true }))
+  check('dialogue : changer d’expéditeur retire son nom de « Vers »',
+    ![...form.querySelector('#transfer-to').options].some(o => o.value === 'p3'))
+
+  /* Retour à Salim, envoi réel de 10 à Moh. */
+  from.value = 'p2'
+  from.dispatchEvent(new Event('change', { bubbles: true }))
+  form.querySelector('#transfer-to').value = 'p1'
+  form.querySelector('#transfer-amount').value = '10'
+  form.querySelector('#transfer-date').value = '2026-12-10'
+  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+  await sleep(30)
+  check('transfert : le solde de l’expéditeur baisse', balance('p2') === 40, String(balance('p2')))
+  check('transfert : le solde du destinataire monte', balance('p1') === 110, String(balance('p1')))
+  check('transfert : une écriture est ajoutée à l’historique', saved().transfers.length === 3)
+  check('transfert : la feuille se ferme après envoi', !dialog())
+
+  /* Le « + » crédite sans créer de transfert. */
+  cashflowView.update()
+  stage.querySelector('.person-card[data-id="p2"] [data-action="credit-person"]')?.click()
+  await sleep(30)
+  const credit = dialog()?.querySelector('#credit-form')
+  check('crédit : la feuille « Montant reçu » s’ouvre', Boolean(credit))
+  credit?.querySelector('#credit-amount')?.focus()
+  credit.querySelector('#credit-amount').value = '25'
+  credit.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+  await sleep(30)
+  check('crédit : le solde augmente', balance('p2') === 65, String(balance('p2')))
+  check('crédit : aucun transfert fantôme', saved().transfers.length === 3)
+
+  /* Fermeture par Annuler et par clic hors de la feuille. */
+  cashflowView.update()
+  stage.querySelector('.person-card[data-id="p1"] [data-action="open-transfer-form"]')?.click()
+  await sleep(20)
+  dialog()?.querySelector('.dialog-sheet-foot [data-close]')?.click()
+  check('fermeture : Annuler ferme la feuille', !dialog())
+
+  cashflowView.update()
+  stage.querySelector('.person-card[data-id="p1"] [data-action="open-transfer-form"]')?.click()
+  await sleep(20)
+  dialog()?.click()
+  check('fermeture : un clic hors de la feuille la ferme', !dialog())
+
+  /* Suppression : la confirmation reste ouverte tant qu'on n'a pas choisi. */
+  cashflowView.update()
+  stage.querySelector('.person-card[data-id="p3"] [data-action="delete-person"]')?.click()
+  await sleep(20)
+  const confirm = dialog()
+  check('suppression : la confirmation s’ouvre', Boolean(confirm?.querySelector('[data-confirm]')))
+  confirm?.querySelector('.dialog-sheet-foot [data-cancel]')?.click()
+  await sleep(20)
+  check('suppression : Annuler la confirmation ne supprime rien', Boolean(balance('p3')) && !dialog())
+
+  stage.querySelector('.person-card[data-id="p3"] [data-action="delete-person"]')?.click()
+  await sleep(20)
+  dialog()?.querySelector('[data-confirm]')?.click()
+  await sleep(30)
+  check('suppression : Confirmer retire la personne', !saved().persons.some(p => p.id === 'p3') && !dialog())
+
+  /* Les autres commandes de l'écran. */
+  stage.querySelector('[data-action="open-person-form"]')?.click()
+  await sleep(20)
+  check('personne : « Ajouter une personne » ouvre la fiche', Boolean(dialog()?.querySelector('#person-form')))
+  dialog()?.querySelector('.dialog-sheet-foot [data-close]')?.click()
+  check('personne : la fiche se referme', !dialog())
+
+  stage.querySelector('[data-action="set-cashflow-layout"][data-value="list"]')?.click()
+  check('présentation : le bouton Liste passe en mode liste', Boolean(stage.querySelector('.grid--list')))
+
+  stage.querySelector('[data-action="toggle-transfers"]')?.click()
+  stage.querySelector('.transfer-card [data-action="edit-transfer"]')?.click()
+  await sleep(20)
+  check('transfert : « Modifier » ouvre la feuille pré-remplie',
+    Boolean(dialog()?.querySelector('#transfer-form')) && Boolean(dialog()?.querySelector('#transfer-amount')?.value))
+  dialog()?.querySelector('.dialog-sheet-foot [data-close]')?.click()
+
+  check('aucune erreur JavaScript', errors.length === 0, errors.join(' | '))
+} catch (error) {
+  check('banc : exécution complète', false, error.message)
+}
+
+window.__cashflowDone = true
+fetch(REPORT_URL, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ theme: 'light', fatal: null, results, errors }),
+}).catch(() => undefined)
+</script>
+</body>
+</html>

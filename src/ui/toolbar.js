@@ -112,18 +112,24 @@ export function toolbarHtml({
       </div>`
     : ''
 
+  /* Une vue sans tri (la Caisse) n'a rien à mettre dans ce select : un
+     menu vide donne l'illusion d'un contrôle qui ne répond pas. */
+  const sortHtml = sortOptions.length
+    ? `<label class="sr-only" for="${esc(id)}">Trier</label>
+       <select id="${esc(id)}" class="select list-sort" data-action="${esc(prefix)}-sort">
+         ${sortOptions
+           .map(
+             (option) =>
+               `<option value="${esc(option.value)}" ${option.value === sort ? 'selected' : ''}>${esc(option.label)}</option>`,
+           )
+           .join('')}
+       </select>`
+    : ''
+
   return `
     <div class="list-toolbar" data-role="toolbar">
       <span class="list-toolbar-label">Tri & présentation</span>
-      <label class="sr-only" for="${esc(id)}">Trier</label>
-      <select id="${esc(id)}" class="select list-sort" data-action="${esc(prefix)}-sort">
-        ${sortOptions
-          .map(
-            (option) =>
-              `<option value="${esc(option.value)}" ${option.value === sort ? 'selected' : ''}>${esc(option.label)}</option>`,
-          )
-          .join('')}
-      </select>
+      ${sortHtml}
       <div class="layout-switch" role="group" aria-label="Présentation">
         ${layouts
           .map(
