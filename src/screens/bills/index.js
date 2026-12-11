@@ -1,5 +1,5 @@
-/* ------------------------------------------------------------------ */
-/* Vue Factures (Bills) — tickets et factures fournisseurs            */
+﻿/* ------------------------------------------------------------------ */
+/* Vue Factures (Bills) â€” tickets et factures fournisseurs            */
 /* ------------------------------------------------------------------ */
 
 import { esc, formatMoney } from '../../core/utils.js'
@@ -16,15 +16,15 @@ let sort = 'recent'
 let layout = 'cards'
 
 const SORT_OPTIONS = [
-  { value: 'recent', label: 'Plus récentes' },
-  { value: 'supplier', label: 'Fournisseur (A → Z)' },
-  { value: 'amount', label: 'Montant élevé' },
+  { value: 'recent', label: 'Plus rÃ©centes' },
+  { value: 'supplier', label: 'Fournisseur (A â†’ Z)' },
+  { value: 'amount', label: 'Montant Ã©levÃ©' },
 ]
 
 const STATUS_TABS = [
   { value: 'all', label: 'Toutes' },
   { value: BILL_STATUS.PENDING, label: 'En attente' },
-  { value: BILL_STATUS.PAID, label: 'Payées' },
+  { value: BILL_STATUS.PAID, label: 'PayÃ©es' },
 ]
 
 let statusFilter = 'all'
@@ -39,14 +39,14 @@ function counts() {
 }
 
 /**
- * Les factures ne voyagent que par le lien privé : `products.json` ne les
+ * Les factures ne voyagent que par le lien privÃ© : `products.json` ne les
  * porte pas. Sans cette ligne, quelqu'un peut ajouter un ticket, changer
- * d'appareil, et croire à une perte de données. Une phrase vaut mieux.
+ * d'appareil, et croire Ã  une perte de donnÃ©es. Une phrase vaut mieux.
  */
 function syncNote() {
   const { provider } = getState()
   if (provider === PROVIDER_WORKER) return ''
-  return `<p class="screen-note">${icon('cloud', 12)} Les factures ne sont synchronisées qu'avec le lien privé Cloudflare — ici, elles restent sur cet appareil.</p>`
+  return `<p class="screen-note">${icon('cloud', 12)} Les factures ne sont synchronisÃ©es qu'avec le lien privÃ© Cloudflare â€” ici, elles restent sur cet appareil.</p>`
 }
 
 function header() {
@@ -62,7 +62,7 @@ function header() {
         <h1 class="screen-title">Factures</h1>
         <p class="screen-sub">
           <strong>${count}</strong> facture${count > 1 ? 's' : ''}
-          ${totals.total ? ` · <span class="screen-total">${formatMoney(totals.total)}</span>` : ''}
+          ${totals.total ? ` Â· <span class="screen-total">${formatMoney(totals.total)}</span>` : ''}
         </p>
         ${syncNote()}
       </div>
@@ -73,7 +73,7 @@ function header() {
         </div>
         <div class="stat stat--accent">
           <span class="stat-label">Total</span>
-          <span class="stat-value">${totals.total ? formatMoney(totals.total) : '—'}</span>
+          <span class="stat-value">${totals.total ? formatMoney(totals.total) : 'â€”'}</span>
         </div>
       </div>
     </header>`
@@ -98,10 +98,10 @@ function filterbar() {
         <label class="input-wrap" for="bills-search">
           ${icon('search', 16)}
           <input id="bills-search" type="search" autocomplete="off" enterkeyhint="search"
-                 placeholder="Rechercher un fournisseur, une note…"
+                 placeholder="Rechercher un fournisseur, une noteâ€¦"
                  value="${esc(query)}" aria-label="Rechercher dans les factures">
         </label>
-        <!-- Hors du <label> : un bouton dans un label se déclencherait au
+        <!-- Hors du <label> : un bouton dans un label se dÃ©clencherait au
              focus de l'input, ce qui ferait boucler effacer puis refocuser. -->
         <button type="button" class="filterbar-clear" data-action="clear-bills-search"
                 aria-label="Effacer la recherche" title="Effacer" ${query ? '' : 'hidden'}>
@@ -139,29 +139,29 @@ function results() {
 function emptyState() {
   const needle = query.trim()
   let title = 'Aucune facture'
-  let message = 'Ajoutez votre première facture : une photo du ticket, le fournisseur et le montant.'
+  let message = 'Ajoutez votre premiÃ¨re facture : une photo du ticket, le fournisseur et le montant.'
   if (needle) {
-    title = 'Aucun résultat'
-    message = `Aucune facture ne correspond à « ${esc(needle)} ».`
+    title = 'Aucun rÃ©sultat'
+    message = `Aucune facture ne correspond Ã  Â« ${esc(needle)} Â».`
   } else if (statusFilter === BILL_STATUS.PENDING) {
     title = 'Aucune facture en attente'
-    message = 'Les factures non payées apparaîtront ici.'
+    message = 'Les factures non payÃ©es apparaÃ®tront ici.'
   } else if (statusFilter === BILL_STATUS.PAID) {
-    title = 'Aucune facture payée'
-    message = 'Les factures marquées payées apparaîtront ici.'
+    title = 'Aucune facture payÃ©e'
+    message = 'Les factures marquÃ©es payÃ©es apparaÃ®tront ici.'
   }
 
   const { isConfigured, message: syncMessage, messageKind } = getState()
   const syncFailed = isConfigured && messageKind === 'error'
-  /* Une connexion en échec rendrait « synchronisée automatiquement » faux :
-     on montre alors la cause et le chemin de réparation. */
+  /* Une connexion en Ã©chec rendrait Â« synchronisÃ©e automatiquement Â» faux :
+     on montre alors la cause et le chemin de rÃ©paration. */
   if (syncFailed && !needle) message = syncMessage
   const intro = syncFailed
     ? `
       <div class="setup-card setup-card--error" data-role="setup">
         <span class="setup-mark">${icon('alert', 18)}</span>
         <div class="setup-copy">
-          <strong>La liste GitHub n'est pas à jour</strong>
+          <strong>La liste GitHub n'est pas Ã  jour</strong>
           <p>${esc(syncMessage)}</p>
         </div>
         <button type="button" class="btn btn--primary btn--sm" data-action="go-settings">${icon('sliders', 13)} Corriger la connexion</button>
@@ -178,15 +178,15 @@ function emptyState() {
       </div>
       ${
         needle
-          ? '<button type="button" class="btn btn--secondary" data-action="reset-bill-filters">Réinitialiser les filtres</button>'
+          ? '<button type="button" class="btn btn--secondary" data-action="reset-bill-filters">RÃ©initialiser les filtres</button>'
           : `<button type="button" class="btn btn--primary btn--lg" data-action="open-bill-form">${icon('plus', 16)} Ajouter une facture</button>`
       }
     </div>`
 }
 
 function renderBillCard(bill) {
-  const amount = bill.hasAmount ? formatMoney(bill.amount) : '—'
-  const displayPhoto = bill.photoHQ || bill.photo
+  const amount = bill.hasAmount ? formatMoney(bill.amount) : 'â€”'
+  const displayPhoto = bill.photoHQ || bill.photo || ""
 
   return `
     <article class="card ${bill.isPaid ? 'card--bought' : ''}" data-id="${esc(bill.id)}">
@@ -206,8 +206,8 @@ function renderBillCard(bill) {
         <div class="card-actions">
           ${
             bill.isPaid
-              ? `<span class="badge badge--teal">${icon('check', 10)} Payée</span>`
-              : `<button type="button" class="btn btn--ghost btn--sm" data-action="toggle-paid" data-id="${esc(bill.id)}">${icon('check', 13)} Payée</button>`
+              ? `<span class="badge badge--teal">${icon('check', 10)} PayÃ©e</span>`
+              : `<button type="button" class="btn btn--ghost btn--sm" data-action="toggle-paid" data-id="${esc(bill.id)}">${icon('check', 13)} PayÃ©e</button>`
           }
           ${
             displayPhoto
@@ -242,7 +242,7 @@ function paint() {
   })
 }
 
-/** La recherche a son propre cycle de vie : elle ne se repeint qu'elle-même. */
+/** La recherche a son propre cycle de vie : elle ne se repeint qu'elle-mÃªme. */
 function bindSearch() {
   const input = host.querySelector('#bills-search')
   input?.addEventListener('input', (event) => {
@@ -272,7 +272,7 @@ function refresh() {
     paint()
     return
   }
-  /* Une saisie en cours n'est jamais cassée par un redessin. */
+  /* Une saisie en cours n'est jamais cassÃ©e par un redessin. */
   if (deferWhileEditing(host, refresh)) return
   host.querySelector('.screen-head')?.remove()
   host.querySelector('.filterbar')?.remove()
@@ -319,3 +319,17 @@ export const billsView = {
     refresh()
   },
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
