@@ -15,6 +15,7 @@ export {
   toDate,
   formatDate,
   formatDateLong,
+  formatDateFull,
   dayKey,
   periodLabel,
   formatTime,

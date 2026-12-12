@@ -185,8 +185,9 @@ function emptyState() {
 }
 
 function renderBillCard(bill) {
-  const amount = bill.hasAmount ? formatMoney(bill.amount) : 'â€”'
+  const amount = bill.hasAmount ? formatMoney(bill.amount) : '—'
   const displayPhoto = bill.photoHQ || bill.photo || ""
+  const dateLabel = formatDateFull(bill.date, true)
 
   return `
     <article class="card ${bill.isPaid ? 'card--bought' : ''}" data-id="${esc(bill.id)}">
