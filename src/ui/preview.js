@@ -45,17 +45,49 @@ function openPreview({ title, body, tone = 'photo' }) {
   return dialog
 }
 
-/** Aperçu grand format d'un ticket/facture. */
+/** Aperçu grand format d'un ticket/facture : plein écran, image entière,
+    clic (ou Entrée) pour zoomer à la taille réelle et lire les petits
+    caractères. */
 export function openReceiptPreview(bill) {
   const label = esc(bill?.name || bill?.supplier || 'Facture')
   const displayPhoto = bill?.photoHQ || bill?.receipt || bill?.photo
   const body = `
-    <img class="preview-photo" src="${esc(displayPhoto)}" alt="Ticket d'achat - ${label}" decoding="async">
+    <figure class="preview-stage" data-zoom-stage tabindex="0" role="button" aria-label="Agrandir l’image">
+      <img class="preview-photo" src="${esc(displayPhoto)}" alt="Ticket d'achat - ${label}" decoding="async">
+    </figure>
     <div class="preview-caption">
-      <strong class="preview-name">Ticket d'achat - ${label}</strong>
+      <strong class="preview-name">${label}</strong>
+      <span class="preview-hint">Cliquer pour agrandir</span>
     </div>`
-  return openPreview({
+  const dialog = openPreview({
     title: `${icon('imagePlus', 15)} Facture / ticket`,
     body,
   })
+  if (!dialog) return null
+
+  const stage = dialog.querySelector('[data-zoom-stage]')
+  const photo = stage.querySelector('.preview-photo')
+  const markReady = () => photo.classList.add('is-ready')
+  if (photo.complete) markReady()
+  else photo.addEventListener('load', markReady, { once: true })
+
+  /* Zoom 1:1 pour la lecture, puis retour à l'image ajustée. On recentre
+     au milieu du ticket, là où se trouve le texte utile. */
+  const toggleZoom = () => {
+    if (!stage.classList.toggle('is-zoomed')) {
+      stage.scrollTo({ top: 0, left: 0 })
+      return
+    }
+    stage.scrollTo({
+      left: (stage.scrollWidth - stage.clientWidth) / 2,
+      top: (stage.scrollHeight - stage.clientHeight) / 2,
+    })
+  }
+  stage.addEventListener('click', toggleZoom)
+  stage.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
+    toggleZoom()
+  })
+  return dialog
 }

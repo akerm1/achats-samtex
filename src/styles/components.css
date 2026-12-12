@@ -1021,14 +1021,32 @@
   width: min(440px, calc(100vw - 24px));
 }
 
+/* Visionneuse plein écran : fond sombre, image ajustée à sa taille,
+   barre de titre et légende en surimpression pour laisser un maximum de
+   place à la lecture. */
 .dialog--preview {
+  display: flex;
+  flex-direction: column;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   max-width: none;
   max-height: none;
+  border: 0;
   border-radius: 0;
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  color: #f4f2ec;
+  background: #0b0b0c;
+}
+
+.dialog--preview[open] {
+  animation: fade-in var(--dur) ease both;
+}
+
+.dialog--preview::backdrop {
+  background: #0b0b0c;
 }
 
 /* Popups de la Caisse — « verre doux » : feuille translucide floutée,
@@ -1310,9 +1328,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 12px 12px 12px 20px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-2);
+  flex: 0 0 auto;
+  padding: 10px 10px 10px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.045);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 
 .preview-title {
@@ -1324,37 +1345,79 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--ink-2);
+  color: rgba(244, 242, 236, 0.6);
+}
+
+.preview-head .icon-btn {
+  color: #f4f2ec;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.preview-head .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .preview-body {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 0;
 }
 
-.preview-color {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
+/* Zone de l'image : proportions conservées, aucun étirement, tout
+   l'espace libre occupé. */
+.preview-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  cursor: zoom-in;
+  background:
+    radial-gradient(120% 90% at 50% 0, rgba(255, 255, 255, 0.05), transparent 65%),
+    #0b0b0c;
 }
 
-.preview-color.is-empty {
-  background-size: 22px 22px;
-  background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+.preview-stage:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .preview-photo {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  border: 0;
   border-radius: 0;
-  border: none;
-  background: #000;
+  opacity: 0;
+  transition: opacity var(--dur) ease;
+}
+
+.preview-photo.is-ready {
+  opacity: 1;
+}
+
+/* Zoom 1:1 (taille réelle du fichier), défilable au doigt ou à la souris. */
+.preview-stage.is-zoomed {
+  cursor: zoom-out;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.preview-stage.is-zoomed .preview-photo {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: auto;
 }
 
 .preview-caption {
@@ -1362,47 +1425,28 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  flex-wrap: wrap;
+  flex: 0 0 auto;
+  padding: 12px clamp(14px, 3vw, 24px) calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.045);
 }
 
 .preview-name {
   font-family: var(--font-head);
-  font-size: var(--text-xl);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #f4f2ec;
 }
 
-.preview-facets {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.preview-facet {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-  padding: 5px 11px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-}
-
-.preview-facet small {
+.preview-hint {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.preview-facet code {
-  font-size: var(--text-xs);
-  background: none;
-  padding: 0;
-  color: var(--ink);
+  color: rgba(244, 242, 236, 0.45);
+  white-space: nowrap;
 }
 
 /* États vides ----------------------------------------------------- */
@@ -1642,7 +1686,11 @@
   }
 
   .preview-head {
-    padding-top: 16px;
+    padding: calc(10px + env(safe-area-inset-top)) 10px 10px 16px;
+  }
+
+  .preview-hint {
+    display: none;
   }
 
   .banner {
