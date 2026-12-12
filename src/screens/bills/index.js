@@ -204,6 +204,7 @@ function renderBillCard(bill) {
           <span class="card-amount ${bill.isPaid ? 'is-paid' : ''}">${esc(amount)}</span>
         </div>
         ${bill.note ? `<p class="card-note">${icon('messageSquare', 12)} ${esc(bill.note)}</p>` : ''}
+        ${dateLabel ? `<div class="card-meta"><span class="card-date">${icon('calendar', 12)} ${esc(dateLabel)}</span></div>` : ''}
         <div class="card-actions">
           ${
             bill.isPaid
@@ -217,7 +218,6 @@ function renderBillCard(bill) {
           }
           <button type="button" class="icon-btn icon-btn--plain" data-action="edit-bill" data-id="${esc(bill.id)}" aria-label="Modifier la facture" title="Modifier">${icon('edit', 14)}</button>
           <button type="button" class="icon-btn icon-btn--plain" data-action="delete-bill" data-id="${esc(bill.id)}" aria-label="Supprimer la facture" title="Supprimer">${icon('trash', 14)}</button>
-          ${dateLabel ? `<span class="card-date">${icon('calendar', 12)} ${esc(dateLabel)}</span>` : ''}
         </div>
       </div>
     </article>`

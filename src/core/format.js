@@ -112,6 +112,17 @@ const MONTHS_LONG = [
   'décembre',
 ]
 
+/* getDay() : 0 = dimanche. */
+const DAYS_LONG = [
+  'dimanche',
+  'lundi',
+  'mardi',
+  'mercredi',
+  'jeudi',
+  'vendredi',
+  'samedi',
+]
+
 export function toDate(input) {
   if (!input) return null
   const date = input instanceof Date ? input : new Date(input)
@@ -160,12 +171,12 @@ export function formatDateLong(input) {
   return `${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`
 }
 
-/** Date complète : « janvier 2024 » ou « 15 mars 2024 ». */
+/** Date complète : « mars 2024 » ou « dimanche 15 mars 2024 ». */
 export function formatDateFull(input, showDay = false) {
   const date = toDate(input)
   if (!date) return ''
   if (showDay) {
-    return `${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`
+    return `${DAYS_LONG[date.getDay()]} ${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`
   }
   return `${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`
 }
