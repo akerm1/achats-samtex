@@ -160,6 +160,16 @@ export function formatDateLong(input) {
   return `${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`
 }
 
+/** Date complète : « janvier 2024 » ou « 15 mars 2024 ». */
+export function formatDateFull(input, showDay = false) {
+  const date = toDate(input)
+  if (!date) return ''
+  if (showDay) {
+    return `${date.getDate()} ${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`
+  }
+  return `${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`
+}
+
 export function formatTime(input) {
   const date = toDate(input)
   if (!date) return ''

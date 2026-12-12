@@ -2,7 +2,7 @@
 /* Vue Factures (Bills) â€” tickets et factures fournisseurs            */
 /* ------------------------------------------------------------------ */
 
-import { esc, formatMoney } from '../../core/utils.js'
+import { esc, formatMoney, formatDateFull } from '../../core/utils.js'
 import { icon } from '../../ui/icons.js'
 import { CARD_LIST_LAYOUTS, bindToolbar, toolbarHtml } from '../../ui/toolbar.js'
 import { BILL_STATUS, filterBills, sortBills, sumBills } from '../../data/bills-model.js'
@@ -216,6 +216,7 @@ function renderBillCard(bill) {
           }
           <button type="button" class="icon-btn icon-btn--plain" data-action="edit-bill" data-id="${esc(bill.id)}" aria-label="Modifier la facture" title="Modifier">${icon('edit', 14)}</button>
           <button type="button" class="icon-btn icon-btn--plain" data-action="delete-bill" data-id="${esc(bill.id)}" aria-label="Supprimer la facture" title="Supprimer">${icon('trash', 14)}</button>
+          ${dateLabel ? `<span class="card-date">${icon('calendar', 12)} ${esc(dateLabel)}</span>` : ''}
         </div>
       </div>
     </article>`

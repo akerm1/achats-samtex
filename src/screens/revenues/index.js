@@ -10,7 +10,7 @@
 /* pose à plat, et les trie par date ou par montant.                    */
 /* ------------------------------------------------------------------ */
 
-import { esc, formatDate, formatMoney, periodLabel } from '../../core/utils.js'
+import { esc, formatDate, formatDateFull, formatMoney, periodLabel } from '../../core/utils.js'
 import { icon } from '../../ui/icons.js'
 import { toolbarHtml, bindToolbar } from '../../ui/toolbar.js'
 import * as expModel from '../../data/expenses-model.js'
@@ -182,7 +182,7 @@ function toolbar() {
   })
 }
 
-function revenueCard(revenue, settings, { showDate = false } = {}) {
+function revenueCard(revenue, settings, { showDate = true } = {}) {
   return `
     <article class="card revenue-card${selectedIds.has(revenue.id) ? ' is-selected' : ''}" data-id="${esc(revenue.id)}" data-selectable="${esc(revenue.id)}">
       <div class="card-body">
@@ -194,7 +194,7 @@ function revenueCard(revenue, settings, { showDate = false } = {}) {
         </div>
         ${
           showDate
-            ? `<div class="card-meta"><span class="card-date">${icon('calendar', 12)} ${esc(dayLabel(revenue.date))}</span></div>`
+            ? `<div class="card-meta"><span class="card-date">${icon('calendar', 12)} ${esc(formatDateFull(revenue.date, true))}</span></div>`
             : ''
         }
         <div class="card-actions">
