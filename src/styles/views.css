@@ -3373,14 +3373,22 @@ input.color-box::-webkit-color-swatch {
 
   /* Même tableau que PC, compacté pour l'écran : moins de padding,
      police légèrement réduite, colonne période plus étroite. */
+  .compare-table-wrap {
+    /* Pleine largeur : le tableau profite de tout l'écran, comme sur PC. */
+    margin: 0 calc(-1 * var(--content-pad));
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+
   .compare-table th,
   .compare-table td {
-    padding: 10px 10px;
+    padding: 9px 10px;
   }
 
   .compare-table {
     font-size: 12px;
-    min-width: 380px;
+    /* ponytail: largeur naturelle — 3 colonnes tiennent sans scroll */
   }
 
   .compare-table .compare-col-period {
