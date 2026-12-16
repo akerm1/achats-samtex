@@ -3390,14 +3390,26 @@ input.color-box::-webkit-color-swatch {
   .compare-view .compare-table th,
   .compare-view .compare-table td {
     padding: 9px 8px;
+    border-right: 1px solid var(--line);
   }
 
-  .compare-view .compare-table {
-    font-size: 11px;
+  .compare-view .compare-table th:last-child,
+  .compare-view .compare-table td:last-child {
+    border-right: 0;
   }
 
   .compare-view .compare-table .compare-col-period {
     min-width: 88px;
+    background: var(--surface);
+    border-right: 2px solid var(--line-strong);
+  }
+
+  .compare-view .compare-table .compare-month-row .compare-col-period {
+    background: var(--surface-2);
+  }
+
+  .compare-view .compare-table thead .compare-col-period {
+    background: var(--surface-2);
   }
 
   .compare-view .compare-table thead th {
