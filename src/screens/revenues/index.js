@@ -286,7 +286,14 @@ export function compareHtml(tree, settings) {
       </div>`
   }
   const money = (value) => (value ? formatMoney(value, settings.currency) : '–')
-  const sum = (byYear) => [...byYear.values()].reduce((acc, value) => acc + value, 0)
+  const diffCell = (byYear) => {
+    if (years.length < 2) return '<td class="compare-cell is-empty">–</td>'
+    const current = byYear.get(years[years.length - 1]) || 0
+    const previous = byYear.get(years[years.length - 2]) || 0
+    const diff = current - previous
+    const cls = diff > 0 ? 'text-success' : diff < 0 ? 'text-danger' : ''
+    return `<td class="compare-cell is-total ${cls}" style="font-weight:800">${diff > 0 ? '+' : ''}${formatMoney(diff, settings.currency)}</td>`
+  }
   const cell = (byYear, year) => {
     const value = byYear.get(year)
     return `<td class="compare-cell${value === undefined ? ' is-empty' : ''}">${value === undefined ? '–' : formatMoney(value, settings.currency)}</td>`
@@ -295,7 +302,7 @@ export function compareHtml(tree, settings) {
     <tr class="${kind}" ${attrs}>
       <th scope="row" class="compare-col-period">${toggle}${esc(label)}</th>
       ${years.map((year) => cell(byYear, year)).join('')}
-      <td class="compare-cell is-total">${money(sum(byYear))}</td>
+      ${diffCell(byYear)}
     </tr>`
   const grand = new Map(years.map((year) => [
     year,
@@ -313,7 +320,7 @@ export function compareHtml(tree, settings) {
             <tr>
               <th scope="col" class="compare-col-period">Période</th>
               ${years.map((year) => `<th scope="col">${esc(year)}</th>`).join('')}
-              <th scope="col">Total</th>
+              <th scope="col">Écart</th>
             </tr>
           </thead>
           <tbody>
