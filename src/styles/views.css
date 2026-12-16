@@ -3354,7 +3354,7 @@ input.color-box::-webkit-color-swatch {
   font-size: var(--text-xs);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .compare-units {
     flex: 1 1 100%;
   }
@@ -3383,51 +3383,52 @@ input.color-box::-webkit-color-swatch {
 
   /* Même tableau que PC, compacté pour l'écran : moins de padding,
      police légèrement réduite, colonne période plus étroite. */
-  .compare-table-wrap {
+  .compare-view .compare-table-wrap {
     border-radius: 12px;
   }
 
-  .compare-table th,
-  .compare-table td {
+  .compare-view .compare-table th,
+  .compare-view .compare-table td {
     padding: 9px 8px;
   }
 
-  .compare-table {
+  .compare-view .compare-table {
     font-size: 11px;
   }
 
-  .compare-table .compare-col-period {
+  .compare-view .compare-table .compare-col-period {
     min-width: 88px;
   }
 
-  .compare-table thead th {
+  .compare-view .compare-table thead th {
     padding: 10px 8px;
     font-size: 10px;
     letter-spacing: 0.04em;
   }
 
-  .compare-table .compare-day-row .compare-col-period {
+  .compare-view .compare-table .compare-day-row .compare-col-period {
     padding-left: 24px;
   }
 
-  .compare-caret {
+  .compare-view .compare-caret {
     margin-right: 4px;
     width: 15px;
     height: 15px;
   }
 
-  .compare-table tfoot th,
-  .compare-table tfoot td {
+  .compare-view .compare-table tfoot th,
+  .compare-view .compare-table tfoot td {
     font-size: 12px;
   }
 
-  .compare-gap {
+  .compare-view .compare-gap {
     flex-wrap: wrap;
   }
 
-  .compare-gap strong {
+  .compare-view .compare-gap strong {
     margin-left: 0;
     width: 100%;
   }
+}
 }
 
