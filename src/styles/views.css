@@ -3136,6 +3136,7 @@ input.color-box::-webkit-color-swatch {
   top: 0;
   z-index: 1;
   padding: 14px 18px;
+  background: var(--surface-2);
   background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
   color: var(--ink);
   font-size: 11px;
@@ -3158,6 +3159,7 @@ input.color-box::-webkit-color-swatch {
 
 .compare-table thead .compare-col-period {
   z-index: 3;
+  background: var(--surface-2);
   background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
 }
 
@@ -3179,6 +3181,7 @@ input.color-box::-webkit-color-swatch {
 .compare-table .compare-cell.is-total {
   color: var(--success);
   font-weight: 800;
+  background: var(--success-soft);
   background: color-mix(in srgb, var(--success) 8%, transparent);
 }
 
@@ -3186,6 +3189,7 @@ input.color-box::-webkit-color-swatch {
 .compare-table tfoot td {
   border-bottom: 0;
   border-top: 2px solid var(--accent);
+  background: var(--surface-2);
   background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
   font-weight: 800;
   color: var(--ink);
@@ -3193,6 +3197,7 @@ input.color-box::-webkit-color-swatch {
 }
 
 .compare-table tfoot .compare-cell.is-total {
+  background: var(--success-soft);
   background: color-mix(in srgb, var(--success) 12%, var(--surface-2));
 }
 
@@ -3216,6 +3221,7 @@ input.color-box::-webkit-color-swatch {
 
 .compare-table .compare-month-row:hover th,
 .compare-table .compare-month-row:hover td {
+  background: var(--surface-3);
   background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
 }
 
@@ -3238,10 +3244,12 @@ input.color-box::-webkit-color-swatch {
 
 .compare-table .compare-month-row .is-total {
   color: var(--success);
+  background: var(--success-soft);
   background: color-mix(in srgb, var(--success) 10%, var(--surface-2));
 }
 
 .compare-table .compare-month-row:hover .is-total {
+  background: var(--success-soft);
   background: color-mix(in srgb, var(--success) 14%, var(--surface-2));
 }
 
@@ -3265,12 +3273,14 @@ input.color-box::-webkit-color-swatch {
 }
 
 .compare-table .compare-day-row .compare-cell.is-total {
+  background: var(--success-soft);
   background: color-mix(in srgb, var(--success) 5%, var(--surface));
   color: var(--success);
 }
 
 .compare-table .compare-day-row:hover th,
 .compare-table .compare-day-row:hover td {
+  background: var(--surface-2);
   background: color-mix(in srgb, var(--accent) 4%, var(--surface));
 }
 
@@ -3374,11 +3384,7 @@ input.color-box::-webkit-color-swatch {
   /* Même tableau que PC, compacté pour l'écran : moins de padding,
      police légèrement réduite, colonne période plus étroite. */
   .compare-table-wrap {
-    /* Pleine largeur : le tableau profite de tout l'écran, comme sur PC. */
-    margin: 0 calc(-1 * var(--content-pad));
-    border-left: 0;
-    border-right: 0;
-    border-radius: 0;
+    border-radius: 12px;
   }
 
   .compare-table th,
