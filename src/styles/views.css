@@ -3381,35 +3381,24 @@ input.color-box::-webkit-color-swatch {
     min-height: 40px;
   }
 
-  /* Même tableau que PC, compacté pour l'écran : moins de padding,
-     police légèrement réduite, colonne période plus étroite. */
-  .compare-view .compare-table-wrap {
-    border-radius: 12px;
-  }
+  /* ===== MOBILE : version simplifiée, force les couleurs et la mise en page ===== */
+  @media (max-width: 900px) {
+    .compare-view .compare-table-wrap {
+      overflow-x: auto;
+      border-radius: 0;
+      margin: 0 -16px;
+    }
 
-  .compare-view .compare-table th,
-  .compare-view .compare-table td {
-    padding: 9px 8px;
-    border-right: 1px solid var(--line);
-  }
+    .compare-view .compare-table {
+      table-layout: auto !important;
+      font-size: 11px !important;
+    }
 
-  .compare-view .compare-table th:last-child,
-  .compare-view .compare-table td:last-child {
-    border-right: 0;
-  }
-
-  .compare-view .compare-table .compare-col-period {
-    min-width: 88px;
-    background: var(--surface);
-    border-right: 2px solid var(--line-strong);
-  }
-
-  .compare-view .compare-table .compare-month-row .compare-col-period {
-    background: var(--surface-2);
-  }
-
-  .compare-view .compare-table thead .compare-col-period {
-    background: var(--surface-2);
+    .compare-view .compare-table th,
+    .compare-view .compare-table td {
+      padding: 8px 6px !important;
+      border-right: 1px solid var(--line) !important;
+    }
   }
 
   .compare-view .compare-table thead th {
