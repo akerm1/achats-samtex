@@ -290,7 +290,7 @@ export function compareHtml(tree, settings) {
     if (years.length < 2) return '<td class="compare-cell is-empty">–</td>'
     const currentYear = years[years.length - 1]
     const previousYear = years[years.length - 2]
-    if (!byYear.has(currentYear) || !byYear.has(previousYear)) {
+    if (byYear.get(currentYear) === undefined && byYear.get(previousYear) === undefined) {
       return '<td class="compare-cell is-empty">–</td>'
     }
     const current = byYear.get(currentYear) || 0
