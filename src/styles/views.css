@@ -3105,115 +3105,173 @@ input.color-box::-webkit-color-swatch {
   gap: 14px;
 }
 
-.compare-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-
-.compare-card {
-  display: grid;
-  gap: 7px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+/* Tableau : mois (dépliables) en lignes, années en colonnes. */
+.compare-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
 }
 
-.compare-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
-.compare-card-kind {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+.compare-table th,
+.compare-table td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.compare-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  border-bottom: 2px solid var(--accent);
 }
 
-.compare-card-label {
-  font-family: var(--font-head);
-  font-size: var(--text-md);
+.compare-table .compare-col-period {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 180px;
+  text-align: left;
+  color: var(--ink);
   font-weight: 700;
+  background: var(--surface);
+}
+
+.compare-table thead .compare-col-period {
+  z-index: 3;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+}
+
+.compare-table tbody th {
   color: var(--ink);
 }
 
-.compare-card-total {
-  font-family: var(--font-head);
-  font-size: var(--text-xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--success);
+.compare-table .compare-cell {
+  color: var(--ink);
+  font-weight: 500;
 }
 
-.compare-card-meta {
-  font-size: var(--text-xs);
+.compare-table .compare-cell.is-empty {
   color: var(--ink-3);
+  opacity: 0.55;
+  font-weight: 400;
 }
 
-.compare-track {
-  height: 8px;
-  margin-top: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-  overflow: hidden;
-}
-
-.compare-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent-grad);
-  transition: width var(--dur-slow) var(--ease-out);
-}
-
-.compare-delta {
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.compare-delta.is-up {
-  background: var(--success-soft);
+.compare-table .compare-cell.is-total {
   color: var(--success);
+  font-weight: 800;
+  background: color-mix(in srgb, var(--success) 8%, transparent);
 }
 
-.compare-delta.is-down {
-  background: var(--danger-soft);
-  color: var(--danger);
+.compare-table tfoot th,
+.compare-table tfoot td {
+  border-bottom: 0;
+  border-top: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
+  font-weight: 800;
+  color: var(--ink);
+  font-size: 14px;
 }
 
-.compare-delta--ref {
+.compare-table tfoot .compare-cell.is-total {
+  background: color-mix(in srgb, var(--success) 12%, var(--surface-2));
+}
+
+/* Le mois se déplie pour montrer ses jours : toute la ligne est active. */
+.compare-table .compare-month-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.compare-table .compare-month-row th,
+.compare-table .compare-month-row td {
   background: var(--surface-2);
-  color: var(--ink-3);
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom: 1px solid var(--line-strong);
 }
 
-.compare-summary {
-  display: flex;
+.compare-table .compare-month-row .compare-col-period {
+  border-left: 3px solid var(--accent);
+}
+
+.compare-table .compare-month-row:hover th,
+.compare-table .compare-month-row:hover td {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+}
+
+.compare-caret {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  background: var(--accent-grad);
-  color: var(--ink-on-accent);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  box-shadow: var(--shadow-accent-lg);
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+  border-radius: 6px;
+  color: var(--accent);
+  vertical-align: middle;
 }
 
-.compare-summary strong {
-  font-family: var(--font-head);
-  font-size: var(--text-lg);
-  font-weight: 800;
+.compare-table .compare-month-row:hover .compare-caret {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.compare-table .compare-month-row .is-total {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--surface-2));
+}
+
+.compare-table .compare-month-row:hover .is-total {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface-2));
+}
+
+.compare-table .compare-day-row th,
+.compare-table .compare-day-row td {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.compare-table .compare-day-row .compare-col-period {
+  padding-left: 48px;
+  font-weight: 600;
+  color: var(--ink-2);
+  border-left: 3px solid var(--line-strong);
+}
+
+.compare-table .compare-day-row .compare-cell {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.compare-table .compare-day-row .compare-cell.is-total {
+  background: color-mix(in srgb, var(--success) 5%, var(--surface));
+  color: var(--success);
+}
+
+.compare-table .compare-day-row:hover th,
+.compare-table .compare-day-row:hover td {
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
 }
 
 /* Écart dernière − première période : vert si ça monte, rouge si ça baisse. */
@@ -3311,6 +3369,52 @@ input.color-box::-webkit-color-swatch {
 
   .compare-toggle {
     min-height: 40px;
+  }
+
+  /* Tableau sur téléphone : moins de padding, colonne période étroite,
+     défilement horizontal avec indicateur. */
+  .compare-table th,
+  .compare-table td {
+    padding: 10px 12px;
+  }
+
+  .compare-table {
+    font-size: 12px;
+    /* ponytail: garde des colonnes lisesibles et scrolle au lieu d'écraser */
+    min-width: 420px;
+  }
+
+  .compare-table .compare-col-period {
+    min-width: 118px;
+  }
+
+  .compare-table thead th {
+    padding: 10px 12px;
+    font-size: 10px;
+  }
+
+  .compare-table .compare-day-row .compare-col-period {
+    padding-left: 30px;
+  }
+
+  .compare-caret {
+    margin-right: 6px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .compare-table-wrap {
+    border-radius: 12px;
+  }
+
+  .compare-gap {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+
+  .compare-gap strong {
+    margin-left: 0;
+    width: 100%;
   }
 }
 

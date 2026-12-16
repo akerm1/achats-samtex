@@ -29,6 +29,7 @@ export const CARD_LIST_LAYOUTS = [LAYOUT_LIST, LAYOUT_GRID]
  * @param {string} options.compareUnit période comparée : « day » ou « month »
  * @param {Array<{unit:string,key:string}>} options.comparePeriods périodes ajoutées
  * @param {Array<{value:string,label:string}>} options.compareUnits périodes proposées
+ * @param {boolean} options.comparePanel afficher le sélecteur de périodes
  */
 export function toolbarHtml({
   id,
@@ -44,6 +45,7 @@ export function toolbarHtml({
   compareUnit = 'day',
   comparePeriods = [],
   compareUnits = [],
+  comparePanel = true,
 }) {
   /* HTML du filtre de date */
   const dateHtml = dateFilter
@@ -70,7 +72,7 @@ export function toolbarHtml({
                 aria-pressed="${compareMode ? 'true' : 'false'}">
           ${icon('chart', 16)} Comparer
         </button>
-        ${compareMode
+        ${compareMode && comparePanel
           ? `<div class="compare-panel">
               <div class="compare-builder">
                 <div class="compare-units" role="group" aria-label="Comparer par période">

@@ -27,8 +27,6 @@ const COMPARE_UNITS = [
   { value: 'month', label: 'Mois' },
 ]
 
-const COMPARE_UNIT_LABEL = Object.fromEntries(COMPARE_UNITS.map((unit) => [unit.value, unit.label]))
-
 const LAYOUTS = [
   { value: 'days', label: 'Par jour', icon: 'calendar' },
   { value: 'list', label: 'Toutes les entrées', icon: 'list' },
@@ -42,8 +40,7 @@ let layout = 'days'
 let startDate = ''
 let endDate = ''
 let compareMode = false
-let compareUnit = 'day' /* « day » ou « month » */
-let comparePeriods = [] /* périodes ajoutées : { unit, key } — sans année */
+let compareExpanded = new Set() /* mois dont les jours sont dépliés */
 
 /* Sélection multiple : un appui long ouvre le mode, les appuis suivants
    ajoutent ou retirent des lignes. Le total s'affiche en direct. */
@@ -78,29 +75,35 @@ function groupByDate(revenues) {
   return [...groups.values()]
 }
 
-/** Une carte par année couverte par les données, pour chaque période choisie. */
-function compareRows(revenues) {
-  const rows = expModel
-    .revenuePeriods(revenues, comparePeriods)
-    .map((entry) => ({ ...entry, label: `${periodLabel(entry.unit, entry.key)} ${entry.year}` }))
-  const max = rows.reduce((peak, row) => Math.max(peak, row.total), 0)
-  const firstTotals = new Map()
-  for (const row of rows) {
-    const group = `${row.unit}:${row.key}`
-    if (!firstTotals.has(group)) firstTotals.set(group, row.total)
+/** Arbre mois → jours → années : un mois plie ses jours, chaque ligne
+    donne le total par année. Les colonnes restent les années. */
+export function compareTree(revenues) {
+  const years = [...new Set(revenues.map((revenue) => revenue.date?.slice(0, 4)).filter(Boolean))].sort()
+  const months = new Map()
+  for (const revenue of revenues) {
+    const date = revenue.date
+    if (!date) continue
+    const year = date.slice(0, 4)
+    const key = date.slice(5, 7)
+    const month = months.get(key) || { key, years: new Map(), days: new Map() }
+    month.years.set(year, (month.years.get(year) || 0) + (revenue.amount || 0))
+    const day = month.days.get(date.slice(5)) || new Map()
+    day.set(year, (day.get(year) || 0) + (revenue.amount || 0))
+    month.days.set(date.slice(5), day)
+    months.set(key, month)
   }
-  const seen = new Set()
-  return rows.map((row) => {
-    const group = `${row.unit}:${row.key}`
-    const reference = firstTotals.get(group) || 0
-    const isReference = !seen.has(group)
-    seen.add(group)
-    return {
-      ...row,
-      share: max > 0 ? Math.round((row.total / max) * 100) : 0,
-      delta: isReference || reference <= 0 ? null : ((row.total - reference) / reference) * 100,
-    }
-  })
+  return {
+    years,
+    months: [...months.values()]
+      .sort((a, b) => a.key.localeCompare(b.key))
+      .map((month) => ({
+        key: month.key,
+        years: month.years,
+        days: [...month.days.entries()]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([key, byYear]) => ({ key, years: byYear })),
+      })),
+  }
 }
 
 function header() {
@@ -109,8 +112,7 @@ function header() {
   /* Le mois courant se remplit jour après jour, puis repart à zéro. */
   const monthTotal = expModel.totalRevenues(revenues, expModel.monthRange())
   const days = new Set(revenues.map((revenue) => revenue.date)).size
-  const comparison = compareMode ? compareRows(revenues) : []
-  const compareTotal = comparison.reduce((sum, row) => sum + row.total, 0)
+  const compareTotal = compareMode ? expModel.totalRevenues(revenues) : 0
   /* Total des lignes sélectionnées par appui long, affiché en direct. */
   const selectedTotal = revenues
     .filter((revenue) => selectedIds.has(revenue.id))
@@ -145,7 +147,7 @@ function header() {
           <span class="stat-label">Total · ${days} jour${days > 1 ? 's' : ''}</span>
           <span class="stat-value">${formatMoney(total, settings.currency)}</span>
         </div>
-        ${compareMode && comparison.length > 0
+        ${compareMode && revenues.length > 0
           ? `<div class="stat">
               <span class="stat-label">Comparaison</span>
               <span class="stat-value text-primary">${formatMoney(compareTotal, settings.currency)}</span>
@@ -174,8 +176,7 @@ function toolbar() {
     layouts: LAYOUTS,
     compareUnits: COMPARE_UNITS,
     compareMode,
-    compareUnit,
-    comparePeriods,
+    comparePanel: false,
     dateFilter: true,
     startDate,
     endDate,
@@ -260,7 +261,7 @@ function results() {
   /* Changer de vue ou de filtre efface la sélection : les ids ne
      correspondent plus forcément à ce qui est affiché. */
   selectedIds.clear()
-  if (compareMode) return compareHtml(compareRows(revenues), settings)
+  if (compareMode) return compareHtml(compareTree(revenues), settings)
   /* « Du » et « Au » filtrent la liste ; vides, ils ne retirent rien. */
   const period = revenues.filter(
     (revenue) => (!startDate || revenue.date >= startDate) && (!endDate || revenue.date <= endDate),
@@ -272,34 +273,62 @@ function results() {
   return layout === 'list' ? listHtml(sorted, settings) : daysHtml(sorted, settings)
 }
 
-function compareHtml(rows, settings) {
-  if (!rows.length) {
+/** Tableau mois → jours dépliables, une colonne par année. Cliquer un mois
+    déplie ses jours ; une case vide = aucune recette. */
+export function compareHtml(tree, settings) {
+  const { years, months } = tree
+  if (!months.length) {
     return `
       <div class="compare-empty">
         <span class="compare-empty-mark">${icon('chart', 28)}</span>
-        <strong>Aucune recette sur ces périodes</strong>
-        <p>Choisissez un jour ou un mois dans la barre au-dessus, puis <strong>Ajouter</strong>.</p>
+        <strong>Aucune recette à comparer</strong>
+        <p>Les mois et leurs jours apparaîtront ici dès que des recettes seront enregistrées.</p>
       </div>`
   }
-  const total = rows.reduce((sum, row) => sum + row.total, 0)
-  /* Écart dernière − première année de chaque période comparée. */
-  const gap = expModel.revenueComparisonGap(rows)
+  const money = (value) => (value ? formatMoney(value, settings.currency) : '–')
+  const sum = (byYear) => [...byYear.values()].reduce((acc, value) => acc + value, 0)
+  const cell = (byYear, year) => {
+    const value = byYear.get(year)
+    return `<td class="compare-cell${value === undefined ? ' is-empty' : ''}">${value === undefined ? '–' : formatMoney(value, settings.currency)}</td>`
+  }
+  const row = (label, byYear, { toggle = '', kind = '', attrs = '' } = {}) => `
+    <tr class="${kind}" ${attrs}>
+      <th scope="row" class="compare-col-period">${toggle}${esc(label)}</th>
+      ${years.map((year) => cell(byYear, year)).join('')}
+      <td class="compare-cell is-total">${money(sum(byYear))}</td>
+    </tr>`
+  const grand = new Map(years.map((year) => [
+    year,
+    months.reduce((acc, month) => acc + (month.years.get(year) || 0), 0),
+  ]))
+  /* Écart dernière − première année, tous mois confondus. */
+  const gap = expModel.revenueComparisonGap(
+    years.map((year) => ({ unit: 'month', key: 'all', year, total: grand.get(year) })),
+  )
   return `
     <div class="compare-view">
-      <div class="compare-grid">
-        ${rows.map((row) => `
-          <article class="compare-card">
-            <div class="compare-card-top">
-              <span class="compare-card-kind">${esc(COMPARE_UNIT_LABEL[row.unit] || 'Période')}</span>
-              ${row.delta === null
-                ? `<span class="compare-delta compare-delta--ref">Référence</span>`
-                : `<span class="compare-delta ${row.delta >= 0 ? 'is-up' : 'is-down'}">${row.delta >= 0 ? '+' : ''}${row.delta.toFixed(1).replace('.', ',')} %</span>`}
-            </div>
-            <strong class="compare-card-label">${esc(row.label)}</strong>
-            <span class="compare-card-total">${formatMoney(row.total, settings.currency)}</span>
-            <span class="compare-card-meta">${row.count} entrée${row.count > 1 ? 's' : ''}${row.days > 1 ? ` · ${formatMoney(row.total / row.days, settings.currency)} / jour` : ''}</span>
-            <div class="compare-track" role="img" aria-label="${esc(row.label)} : ${row.share} % du maximum"><span style="width:${row.share}%"></span></div>
-          </article>`).join('')}
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col" class="compare-col-period">Période</th>
+              ${years.map((year) => `<th scope="col">${esc(year)}</th>`).join('')}
+              <th scope="col">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${months.map((month) => {
+              const open = compareExpanded.has(month.key)
+              const toggle = `<span class="compare-caret">${icon(open ? 'chevronDown' : 'chevronRight', 12)}</span>`
+              const attrs = `data-action="toggle-month" data-month="${esc(month.key)}" tabindex="0" aria-expanded="${open}"`
+              return row(periodLabel('month', month.key), month.years, { toggle, kind: 'compare-month-row', attrs })
+                + (open ? month.days.map((day) => row(periodLabel('day', day.key), day.years, { kind: 'compare-day-row' })).join('') : '')
+            }).join('')}
+          </tbody>
+          <tfoot>
+            ${row('Total', grand, { kind: 'compare-grand-row' })}
+          </tfoot>
+        </table>
       </div>
       ${gap ? `
       <div class="compare-gap ${gap.gap >= 0 ? 'is-up' : 'is-down'}" data-role="compare-gap">
@@ -310,10 +339,6 @@ function compareHtml(rows, settings) {
         </span>
         <strong>${gap.gap >= 0 ? '+' : '−'}${formatMoney(Math.abs(gap.gap), settings.currency)}</strong>
       </div>` : ''}
-      <div class="compare-summary">
-        <span>Total des ${rows.length} période${rows.length > 1 ? 's' : ''}</span>
-        <strong>${formatMoney(total, settings.currency)}</strong>
-      </div>
     </div>`
 }
 
@@ -436,6 +461,26 @@ function bindSelection() {
   })
 }
 
+/** Déplie ou replie les jours d'un mois : toute la ligne est cliquable. */
+function bindCompareTree() {
+  if (!host) return
+  const results = host.querySelector('[data-role="results"]')
+  results?.querySelectorAll('tr[data-action="toggle-month"]').forEach((row) => {
+    const toggle = () => {
+      const key = row.dataset.month
+      if (compareExpanded.has(key)) compareExpanded.delete(key)
+      else compareExpanded.add(key)
+      paint()
+    }
+    row.addEventListener('click', toggle)
+    row.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      toggle()
+    })
+  })
+}
+
 function paint() {
   if (!host) return
   host.innerHTML = `
@@ -472,25 +517,9 @@ function paint() {
       compareMode = value
       paint()
     },
-    onCompareUnitChange: (value) => {
-      compareUnit = value === 'month' ? 'month' : 'day'
-      paint()
-    },
-    onComparePeriodAdd: (value) => {
-      const text = String(value || '')
-      const key = compareUnit === 'month' ? text.slice(5, 7) : text.slice(5)
-      const valid = compareUnit === 'month' ? /^\d{2}$/.test(key) : /^\d{2}-\d{2}$/.test(key)
-      if (!valid) return
-      if (comparePeriods.some((period) => period.unit === compareUnit && period.key === key)) return
-      comparePeriods = [...comparePeriods, { unit: compareUnit, key }]
-      paint()
-    },
-    onComparePeriodRemove: (index) => {
-      comparePeriods = comparePeriods.filter((_, i) => i !== index)
-      paint()
-    },
   })
   bindSelection()
+  bindCompareTree()
 }
 
 export const revenuesView = {
