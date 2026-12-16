@@ -3378,7 +3378,13 @@ input.color-box::-webkit-color-swatch {
   }
 
   .compare-toggle {
-    min-height: 40px;
+    min-height: 48px;
+    padding: 0 20px;
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    box-shadow: var(--shadow-accent);
+    border-radius: var(--radius-pill);
   }
 
   /* ===== MOBILE : version simplifiée, force les couleurs et la mise en page ===== */
