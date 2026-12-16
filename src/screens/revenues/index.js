@@ -288,11 +288,16 @@ export function compareHtml(tree, settings) {
   const money = (value) => (value ? formatMoney(value, settings.currency) : '–')
   const diffCell = (byYear) => {
     if (years.length < 2) return '<td class="compare-cell is-empty">–</td>'
-    const current = byYear.get(years[years.length - 1]) || 0
-    const previous = byYear.get(years[years.length - 2]) || 0
+    const currentYear = years[years.length - 1]
+    const previousYear = years[years.length - 2]
+    if (!byYear.has(currentYear) || !byYear.has(previousYear)) {
+      return '<td class="compare-cell is-empty">–</td>'
+    }
+    const current = byYear.get(currentYear) || 0
+    const previous = byYear.get(previousYear) || 0
     const diff = current - previous
-    const cls = diff > 0 ? 'text-success' : diff < 0 ? 'text-danger' : ''
-    return `<td class="compare-cell is-total ${cls}" style="font-weight:800">${diff > 0 ? '+' : ''}${formatMoney(diff, settings.currency)}</td>`
+    const colorStyle = diff > 0 ? 'color: var(--success); font-weight: 800;' : diff < 0 ? 'color: var(--danger); font-weight: 800;' : 'font-weight: 700;'
+    return `<td class="compare-cell is-total" style="${colorStyle}">${diff > 0 ? '+' : ''}${formatMoney(diff, settings.currency)}</td>`
   }
   const cell = (byYear, year) => {
     const value = byYear.get(year)
