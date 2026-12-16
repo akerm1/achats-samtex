@@ -52,13 +52,8 @@ export function toolbarHtml({
     ? `
       <div class="date-filter-row" role="region" aria-label="Filtre par date">
         <div class="date-filter-col">
-          <label for="${esc(id)}-start">Du</label>
+          <label for="${esc(id)}-start">Période</label>
           <input type="date" id="${esc(id)}-start" class="date-input" data-action="${esc(prefix)}-start-date" value="${startDate || ''}" autocomplete="off">
-        </div>
-        <span class="date-filter-separator">à</span>
-        <div class="date-filter-col">
-          <label for="${esc(id)}-end">Au</label>
-          <input type="date" id="${esc(id)}-end" class="date-input" data-action="${esc(prefix)}-end-date" value="${endDate || ''}" autocomplete="off">
         </div>
       </div>`
     : ''
