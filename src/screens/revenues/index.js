@@ -330,36 +330,6 @@ export function compareHtml(tree, settings) {
           </tfoot>
         </table>
       </div>
-      <div class="compare-cards">
-        ${months.map((month) => {
-          const open = compareExpanded.has(month.key)
-          const yearsHtml = years.map((year) => {
-            const value = month.years.get(year)
-            return `<span class="compare-card-year${value ? '' : ' is-empty'}"><span>${esc(year)}</span><strong>${value ? formatMoney(value, settings.currency) : '–'}</strong></span>`
-          }).join('')
-          const daysHtml = open ? month.days.map((day) => `
-            <li class="compare-card-day">
-              <span class="compare-card-day-label">${esc(periodLabel('day', day.key))}</span>
-              <span class="compare-card-day-values">${years.map((year) => {
-                const value = day.years.get(year)
-                return `<span class="${value ? '' : 'is-empty'}">${value ? formatMoney(value, settings.currency) : '–'}</span>`
-              }).join('')}</span>
-            </li>`).join('') : ''
-          return `
-          <article class="compare-card${open ? ' is-open' : ''}">
-            <button type="button" class="compare-card-head" data-action="toggle-month" data-month="${esc(month.key)}" aria-expanded="${open}">
-              <span class="compare-card-title">${icon(open ? 'chevronDown' : 'chevronRight', 14)}${esc(periodLabel('month', month.key))}</span>
-              <strong class="compare-card-total">${money(sum(month.years))}</strong>
-            </button>
-            <div class="compare-card-years">${yearsHtml}</div>
-            ${open && daysHtml ? `<ul class="compare-card-days">${daysHtml}</ul>` : ''}
-          </article>`
-        }).join('')}
-        <div class="compare-cards-total">
-          <span>Total</span>
-          <strong>${money(sum(grand))}</strong>
-        </div>
-      </div>
       ${gap ? `
       <div class="compare-gap ${gap.gap >= 0 ? 'is-up' : 'is-down'}" data-role="compare-gap">
         ${icon(gap.gap >= 0 ? 'trendingUp' : 'trendingDown', 16)}
@@ -495,7 +465,7 @@ function bindSelection() {
 function bindCompareTree() {
   if (!host) return
   const results = host.querySelector('[data-role="results"]')
-  results?.querySelectorAll('[data-action="toggle-month"]').forEach((row) => {
+  results?.querySelectorAll('tr[data-action="toggle-month"]').forEach((row) => {
     const toggle = () => {
       const key = row.dataset.month
       if (compareExpanded.has(key)) compareExpanded.delete(key)
@@ -503,13 +473,11 @@ function bindCompareTree() {
       paint()
     }
     row.addEventListener('click', toggle)
-    if (row.tagName !== 'BUTTON') {
-      row.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return
-        event.preventDefault()
-        toggle()
-      })
-    }
+    row.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      toggle()
+    })
   })
 }
 

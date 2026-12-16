@@ -3274,27 +3274,6 @@ input.color-box::-webkit-color-swatch {
   background: color-mix(in srgb, var(--accent) 4%, var(--surface));
 }
 
-/* Cartes mois (téléphone) — cachées sur PC. */
-.compare-cards {
-  display: none;
-}
-
-.compare-cards-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
-  font-weight: 800;
-  color: var(--ink);
-  font-size: 14px;
-}
-
-.compare-cards-total strong {
-  font-variant-numeric: tabular-nums;
-}
-
 /* Écart dernière − première période : vert si ça monte, rouge si ça baisse. */
 .compare-gap {
   display: flex;
@@ -3392,126 +3371,44 @@ input.color-box::-webkit-color-swatch {
     min-height: 40px;
   }
 
-  /* Tableau → cartes empilées sur téléphone : chaque mois est une carte
-     cliquable, ses jours se déplient dessous. Lisible sans scroll latéral. */
-  .compare-table-wrap {
-    display: none;
+  /* Même tableau que PC, compacté pour l'écran : moins de padding,
+     police légèrement réduite, colonne période plus étroite. */
+  .compare-table th,
+  .compare-table td {
+    padding: 10px 10px;
   }
 
-  .compare-cards {
-    display: grid;
-    gap: 10px;
-  }
-
-  .compare-card {
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-  }
-
-  .compare-card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    padding: 13px 14px;
-    border: 0;
-    background: var(--surface-2);
-    color: var(--ink);
-    font-family: var(--font-head);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    cursor: pointer;
-    min-height: 44px;
-  }
-
-  .compare-card-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .compare-card-title .icon {
-    color: var(--accent);
-  }
-
-  .compare-card-total {
-    font-variant-numeric: tabular-nums;
-    color: var(--success);
-  }
-
-  .compare-card-years {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 10px 12px;
-  }
-
-  .compare-card-year {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    flex: 1 1 0;
-    min-width: 90px;
-    padding: 7px 10px;
-    border-radius: 10px;
-    background: var(--accent-soft);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  .compare-card-year strong {
-    font-size: 13px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .compare-card-year.is-empty {
-    background: var(--surface-3);
-    color: var(--ink-3);
-  }
-
-  .compare-card-days {
-    margin: 0;
-    padding: 0 12px 10px;
-    list-style: none;
-    display: grid;
-    gap: 2px;
-  }
-
-  .compare-card-day {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 7px 4px;
-    border-top: 1px solid var(--line);
+  .compare-table {
     font-size: 12px;
+    min-width: 380px;
   }
 
-  .compare-card-day-label {
-    color: var(--ink-2);
-    font-weight: 600;
+  .compare-table .compare-col-period {
+    min-width: 104px;
   }
 
-  .compare-card-day-values {
-    display: flex;
-    gap: 12px;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
+  .compare-table thead th {
+    padding: 10px 10px;
+    font-size: 10px;
   }
 
-  .compare-card-day-values .is-empty {
-    color: var(--ink-3);
-    opacity: 0.6;
+  .compare-table .compare-day-row .compare-col-period {
+    padding-left: 26px;
   }
 
-  .compare-cards-total {
-    border-radius: 14px;
+  .compare-caret {
+    margin-right: 5px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .compare-gap {
+    flex-wrap: wrap;
+  }
+
+  .compare-gap strong {
+    margin-left: 0;
+    width: 100%;
   }
 }
 
