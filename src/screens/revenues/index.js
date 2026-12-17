@@ -77,6 +77,14 @@ function groupByDate(revenues) {
 
 /** Arbre mois → jours → années : un mois plie ses jours, chaque ligne
     donne le total par année. Les colonnes restent les années. */
+const FISCAL_MONTH_ORDER = ['04', '05', '06', '07', '08', '09', '10', '11', '12', '01', '02', '03']
+const monthRank = (key) => {
+  const i = FISCAL_MONTH_ORDER.indexOf(key)
+  return i === -1 ? 99 : i
+}
+const daysInMonth = (monthKey, years) =>
+  Math.max(28, ...years.map((year) => new Date(Number(year), Number(monthKey), 0).getDate()))
+
 export function compareTree(revenues) {
   const years = [...new Set(revenues.map((revenue) => revenue.date?.slice(0, 4)).filter(Boolean))].sort()
   const months = new Map()
@@ -95,13 +103,14 @@ export function compareTree(revenues) {
   return {
     years,
     months: [...months.values()]
-      .sort((a, b) => a.key.localeCompare(b.key))
+      .sort((a, b) => monthRank(a.key) - monthRank(b.key))
       .map((month) => ({
         key: month.key,
         years: month.years,
-        days: [...month.days.entries()]
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([key, byYear]) => ({ key, years: byYear })),
+        days: Array.from({ length: daysInMonth(month.key, years) }, (_, index) => {
+          const key = `${month.key}-${String(index + 1).padStart(2, '0')}`
+          return { key, years: month.days.get(key) || new Map() }
+        }),
       })),
   }
 }
@@ -299,14 +308,21 @@ export function compareHtml(tree, settings) {
     const colorStyle = diff > 0 ? 'color: var(--success); font-weight: 800;' : diff < 0 ? 'color: var(--danger); font-weight: 800;' : 'font-weight: 700;'
     return `<td class="compare-cell is-total" style="${colorStyle}">${diff > 0 ? '+' : ''}${formatMoney(diff, settings.currency)}</td>`
   }
-  const cell = (byYear, year) => {
-    const value = byYear.get(year)
-    return `<td class="compare-cell${value === undefined ? ' is-empty' : ''}">${value === undefined ? '–' : formatMoney(value, settings.currency)}</td>`
+  const isFriday = (year, dayKey) => {
+    if (!dayKey) return false
+    const [month, day] = dayKey.split('-')
+    return new Date(Number(year), Number(month) - 1, Number(day)).getDay() === 5
   }
-  const row = (label, byYear, { toggle = '', kind = '', attrs = '' } = {}) => `
+  const cell = (byYear, year, dayKey) => {
+    const value = byYear.get(year)
+    const empty = value === undefined
+    const label = empty ? (isFriday(year, dayKey) ? 'Vendredi' : '–') : formatMoney(value, settings.currency)
+    return `<td class="compare-cell${empty ? ' is-empty' : ''}">${label}</td>`
+  }
+  const row = (label, byYear, { toggle = '', kind = '', attrs = '', dayKey = '' } = {}) => `
     <tr class="${kind}" ${attrs}>
       <th scope="row" class="compare-col-period">${toggle}${esc(label)}</th>
-      ${years.map((year) => cell(byYear, year)).join('')}
+      ${years.map((year) => cell(byYear, year, dayKey)).join('')}
       ${diffCell(byYear)}
     </tr>`
   const grand = new Map(years.map((year) => [
@@ -334,7 +350,7 @@ export function compareHtml(tree, settings) {
               const toggle = `<span class="compare-caret">${icon(open ? 'chevronDown' : 'chevronRight', 12)}</span>`
               const attrs = `data-action="toggle-month" data-month="${esc(month.key)}" tabindex="0" aria-expanded="${open}"`
               return row(periodLabel('month', month.key), month.years, { toggle, kind: 'compare-month-row', attrs })
-                + (open ? month.days.map((day) => row(periodLabel('day', day.key), day.years, { kind: 'compare-day-row' })).join('') : '')
+                + (open ? month.days.map((day) => row(periodLabel('day', day.key), day.years, { kind: 'compare-day-row', dayKey: day.key })).join('') : '')
             }).join('')}
           </tbody>
           <tfoot>

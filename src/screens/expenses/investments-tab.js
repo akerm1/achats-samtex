@@ -83,6 +83,7 @@ export function investmentsHtml() {
                 ${inv.note ? `<p class="card-note">${icon('messageSquare', 12)} ${esc(inv.note)}</p>` : ''}
                 <div class="card-actions">
                   <button type="button" class="btn btn--secondary btn--sm" data-action="open-expense-form" data-prefill='{"isTransfer":true,"linkedInvestmentId":"${inv.id}"}'>${icon('send', 13)} Transférer</button>
+                  <button type="button" class="icon-btn icon-btn--plain" data-action="adjust-investment" data-id="${esc(inv.id)}" aria-label="Ajuster le montant (ajouter / retirer)" title="Ajuster le montant (ajouter / retirer)">${icon('plus', 14)}</button>
                   <button type="button" class="icon-btn icon-btn--plain" data-action="edit-investment" data-id="${esc(inv.id)}" aria-label="Modifier" title="Modifier">${icon('edit', 14)}</button>
                   <button type="button" class="icon-btn icon-btn--plain is-danger" data-action="delete-investment" data-id="${esc(inv.id)}" aria-label="Supprimer" title="Supprimer">${icon('trash', 14)}</button>
                 </div>

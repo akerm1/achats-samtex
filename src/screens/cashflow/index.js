@@ -130,7 +130,7 @@ function renderPersonCard(person, balances, settings) {
         ${person.note ? `<p class="card-note">${icon('messageSquare', 12)} ${esc(person.note)}</p>` : ''}
         <div class="card-actions">
           <button type="button" class="btn btn--secondary btn--sm" data-action="open-transfer-form" data-person-id="${esc(person.id)}">${icon('send', 13)} Transférer</button>
-          <button type="button" class="icon-btn icon-btn--plain" data-action="credit-person" data-id="${esc(person.id)}" aria-label="Ajouter un montant reçu" title="Ajouter un montant reçu">${icon('plus', 14)}</button>
+          <button type="button" class="icon-btn icon-btn--plain" data-action="credit-person" data-id="${esc(person.id)}" aria-label="Ajuster le solde (ajouter / retirer)" title="Ajuster le solde (ajouter / retirer)">${icon('plus', 14)}</button>
           <button type="button" class="icon-btn icon-btn--plain" data-action="edit-person-balance" data-id="${esc(person.id)}" aria-label="Modifier le solde" title="Modifier le solde">${icon('edit', 13)}</button>
           <button type="button" class="icon-btn icon-btn--plain" data-action="reset-person-balance" data-id="${esc(person.id)}" aria-label="Remettre le solde à zéro" title="Remettre le solde à zéro">${icon('undo', 14)}</button>
         </div>
@@ -552,20 +552,26 @@ export function openCreditForm(id) {
   dialog.innerHTML = `
     <form method="dialog" id="credit-form">
       <div class="dialog-sheet-head">
-        <div class="dialog-sheet-icon">${icon('plus', 20)}</div>
+        <div class="dialog-sheet-icon">${icon('edit', 20)}</div>
         <div class="dialog-sheet-text">
-          <h2>Montant reçu</h2>
-          <p class="dialog-sheet-sub">Pour ${esc(person.name)} · solde ${formatMoney(balance, settings.currency)}</p>
+          <h2>Ajuster le solde</h2>
+          <p class="dialog-sheet-sub">Pour ${esc(person.name)} — solde ${formatMoney(balance, settings.currency)}</p>
         </div>
         <button type="button" class="icon-btn icon-btn--plain" data-close aria-label="Fermer">${icon('x', 14)}</button>
       </div>
 
       <div class="dialog-body dialog-sheet-body">
-        <p class="screen-note">Ajoutez à son solde l'argent reçu par <strong>${esc(person.name)}</strong>.</p>
+        <div class="field">
+          <label for="credit-mode">Action</label>
+          <select id="credit-mode" class="select">
+            <option value="add" selected>Ajouter (+)</option>
+            <option value="sub">Retirer (-)</option>
+          </select>
+        </div>
         <div class="field">
           <label for="credit-amount">Montant</label>
           <div class="transfer-amount-field">
-            <input id="credit-amount" type="number" inputmode="decimal" min="0" required placeholder="0">
+            <input id="credit-amount" type="number" inputmode="decimal" min="0" step="any" required placeholder="0">
             <span class="transfer-currency">${esc(settings.currency)}</span>
           </div>
         </div>
@@ -573,7 +579,7 @@ export function openCreditForm(id) {
 
       <div class="dialog-foot dialog-sheet-foot">
         <button type="button" class="btn btn--ghost" data-close>${icon('x', 13)} Annuler</button>
-        <button type="submit" class="btn btn--primary">${icon('plus', 13)} Ajouter</button>
+        <button type="submit" class="btn btn--primary">${icon('check', 13)} Appliquer</button>
       </div>
     </form>
   `
@@ -591,7 +597,14 @@ export function openCreditForm(id) {
       toast('Le montant doit être supérieur à zéro.', { type: 'error' })
       return
     }
-    cashflowStore.creditPerson(id, amount)
+    const mode = form.querySelector('#credit-mode').value
+    const current = cashflowStore.getCashFlow().persons.find(p => p.id === id)
+    if (!current) return
+    const next = round2((current.balance || 0) + (mode === 'sub' ? -amount : amount))
+    cashflowStore.updatePerson(id, { balance: next })
+    toast(mode === 'sub'
+      ? `${amount} ${settings.currency} retirés de ${person.name}.`
+      : `${amount} ${settings.currency} ajoutés à ${person.name}.`, { type: 'ok' })
     closeDialog(dialog)
   })
   form.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeDialog(dialog)))

@@ -48,6 +48,7 @@ import {
   openCategoryForm,
   openExpenseForm,
   openInvestmentForm,
+  openInvestmentAdjustForm,
   openRevenueDayForm,
   openRevenueForm,
   openRevenueQuickForm,
@@ -191,6 +192,10 @@ export const ACTIONS = {
   'edit-investment': (node) => {
     const investment = getExpenses().investments.find((item) => item.id === node.dataset.id)
     if (investment) openInvestmentForm(investment)
+  },
+  'adjust-investment': (node) => {
+    const investment = getExpenses().investments.find((item) => item.id === node.dataset.id)
+    if (investment) openInvestmentAdjustForm(investment)
   },
   'delete-investment': (node) => handleDeleteInvestment(node.dataset.id),
   'open-revenue-form': () => openRevenueForm(),

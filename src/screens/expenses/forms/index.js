@@ -7,7 +7,7 @@
 
 export { openExpenseForm } from './expense.js'
 export { openCategoryForm } from './category.js'
-export { openInvestmentForm } from './investment.js'
+export { openInvestmentForm, openInvestmentAdjustForm } from './investment.js'
 export { openRevenueForm } from './revenue.js'
 export { openRevenueQuickForm } from './revenue-quick.js'
 export { openRevenueDayForm } from './revenue-day.js'

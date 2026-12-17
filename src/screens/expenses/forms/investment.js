@@ -2,7 +2,7 @@
 /* Formulaire Investissement                                           */
 /* ------------------------------------------------------------------ */
 
-import { esc, toNumber } from '../../../core/utils.js'
+import { esc, formatMoney, round2, toNumber } from '../../../core/utils.js'
 import { icon } from '../../../ui/icons.js'
 import { confirmAction, toast } from '../../../core/feedback.js'
 import { closeDialog } from '../../../ui/dialog.js'
@@ -99,4 +99,65 @@ export function openInvestmentForm(investment = null) {
   document.body.appendChild(dialog)
   dialog.showModal()
   form.querySelector('input[name="name"]')?.focus()
+}
+
+export function openInvestmentAdjustForm(investment) {
+  if (!investment) return
+  const { settings } = expStore.getExpenses()
+
+  const dialog = document.createElement('dialog')
+  dialog.className = 'dialog dialog--form'
+  dialog.innerHTML = `
+    <form method="dialog" id="investment-adjust-form">
+      <div class="dialog-body u-stack">
+        <h2>${icon('edit', 18)} Ajuster le montant restant</h2>
+        <p class="field-hint">${esc(investment.name)} — restant actuel ${formatMoney(investment.remaining, settings.currency)}</p>
+
+        <div class="field">
+          <label for="inv-adjust-mode">Action</label>
+          <select id="inv-adjust-mode" class="select">
+            <option value="add" selected>Ajouter (+)</option>
+            <option value="sub">Retirer (-)</option>
+          </select>
+        </div>
+
+        ${inputField('Montant', 'amount', 'text', '', {
+          required: true,
+          placeholder: '0,00',
+          inputmode: 'decimal',
+          hint: `En ${settings.currency}`,
+        })}
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn btn--ghost" data-close>${icon('x', 13)} Annuler</button>
+        <button type="submit" class="btn btn--primary">${icon('check', 13)} Appliquer</button>
+      </div>
+    </form>`
+  dialog.addEventListener('close', () => dialog.remove())
+
+  const form = dialog.querySelector('#investment-adjust-form')
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const amount = toNumber(new FormData(form).get('amount'))
+    if (!(amount > 0)) return toast('Montant invalide.', { type: 'error' })
+    const mode = form.querySelector('#inv-adjust-mode').value
+    const current = expStore.getExpenses().investments.find((item) => item.id === investment.id)
+    if (!current) return
+    const delta = mode === 'sub' ? -amount : amount
+    const nextRemaining = Math.max(0, round2((current.remaining || 0) + delta))
+    const patch = { remaining: nextRemaining }
+    if (mode === 'add') patch.amount = round2((current.amount || 0) + amount)
+    expStore.updateInvestment(investment.id, patch)
+    toast(mode === 'sub'
+      ? `${amount} ${settings.currency} retirés du restant.`
+      : `${amount} ${settings.currency} ajoutés.`, { type: 'ok' })
+    closeDialog(dialog)
+  })
+
+  form.querySelector('[data-close]')?.addEventListener('click', () => closeDialog(dialog))
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) closeDialog(dialog) })
+  document.body.appendChild(dialog)
+  dialog.showModal()
+  form.querySelector('input[name="amount"]')?.focus()
 }
